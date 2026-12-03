@@ -193,6 +193,10 @@ export default function OrderResponsesListDraft1({
   // `onSaveAnswer` already uses) rather than a name/id, so the parent
   // doesn't need to re-derive which entries belong to it.
   onDeleteForm = null,
+  // Drops the search bar under the header — for a caller (the profile's team
+  // and player forms) where the screen is already scoped small enough that
+  // searching has nothing to do.
+  hideSearch = false,
 }) {
   const [search, setSearch] = useState('')
   // A caller that already knows the category (e.g. landing here from a
@@ -547,16 +551,18 @@ export default function OrderResponsesListDraft1({
           <UnsavedAnswerBanner onSave={saveAnswerEdit} onDiscard={cancelAnswerEdit} isSaving={isSaving} />
         )}
 
-        <div className="ordr1-list-search">
-          <GSinput
-            leftIcon={faMagnifyingGlass}
-            rightIcon={search ? faXmark : null}
-            rightIconClick={() => setSearch('')}
-            placeholder="Search..."
-            textValue={search}
-            onChange={e => setSearch(e.target.value)}
-          />
-        </div>
+        {!hideSearch && (
+          <div className="ordr1-list-search">
+            <GSinput
+              leftIcon={faMagnifyingGlass}
+              rightIcon={search ? faXmark : null}
+              rightIconClick={() => setSearch('')}
+              placeholder="Search..."
+              textValue={search}
+              onChange={e => setSearch(e.target.value)}
+            />
+          </div>
+        )}
       </div>
 
       <div className="ordr1-list-body">

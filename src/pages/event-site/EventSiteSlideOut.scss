@@ -210,3 +210,11 @@ gs-side-panel:has(> .es-slide-out) {
 
 // Toggle knob (track colors come in through GSToggle's trueColor/falseColor).
 .es-slide-out gs-toggle .toggle-indicator { background: var(--es-el-toggle-knob, #fff); }
+
+// "Text updates" opt-in toggle under a phone input: the toggle sits left-aligned
+// under the description rather than stretching across the field.
+.es-text-updates {
+  gap: 4px;
+  gs-toggle { align-self: flex-start; margin-top: 4px; }
+  gs-toggle .toggle-value { font-size: 14px; opacity: 0.7; }
+}

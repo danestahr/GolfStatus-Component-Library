@@ -6,6 +6,7 @@
 
 export const eventSite = {
   tournamentName: 'Highland Ridge Charity Classic',
+  orgName: 'Highland Ridge Foundation',
   status: 'active',
   registrationVisibility: 'private',
   registrationCloseAt: 'Mon, Aug 24 at 12:00 PM',

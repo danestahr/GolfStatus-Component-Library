@@ -26,6 +26,8 @@ import TeamsListPage from './pages/orders-forms/TeamsListPage.jsx'
 import EventSitePackagesListPage from './pages/orders-forms/EventSitePackagesListPage.jsx'
 import TournamentSection from './pages/tournaments/overview/TournamentSection.jsx'
 import EventWebsitePage from './pages/event-site/EventWebsitePage.jsx'
+import ProfileOverviewPage from './pages/profile/ProfileOverviewPage.jsx'
+import ProfileTournamentsPage from './pages/profile/ProfileTournamentsPage.jsx'
 
 // To add a new prototype page:
 // 1. Create the file in src/pages/
@@ -63,7 +65,7 @@ function AppShell() {
   // The tournament overview carries its own tournament-management sidebar, so
   // it replaces the prototype nav too (/tournaments/quick-start stays on the list).
   const isOverviewPage = /^\/tournaments\/(?!quick-start)[^/]+/.test(location.pathname)
-  const isStandalonePage = location.pathname.startsWith('/event-site') || isOverviewPage
+  const isStandalonePage = location.pathname.startsWith('/event-site') || location.pathname.startsWith('/profile') || isOverviewPage
 
   return (
     <>
@@ -107,6 +109,7 @@ function AppShell() {
             <Route path="/tournaments" element={<TournamentsPage />} />
             <Route path="/tournaments/quick-start/*" element={<TournamentsPage />} />
             <Route path="/tournaments/:tournamentId" element={<TournamentOverviewPage />} />
+            <Route path="/tournaments/:tournamentId/checklist" element={<TournamentOverviewPage />} />
             <Route path="/tournaments/:tournamentId/event-site-packages" element={<TournamentSection activeId="event-site"><EventSitePackagesListPage /></TournamentSection>} />
             <Route path="/tournaments/:tournamentId/event-site-packages/forms" element={<TournamentSection activeId="event-site"><EventSitePackagesListPage /></TournamentSection>} />
             <Route path="/tournaments/:tournamentId/event-site-packages/forms/:formId" element={<TournamentSection activeId="event-site"><EventSitePackagesListPage /></TournamentSection>} />
@@ -145,6 +148,11 @@ function AppShell() {
             <Route path="/orders/:id" element={<OrdersDraft1Page />} />
             <Route path="/orders/:id/responses" element={<OrdersDraft1Page />} />
             <Route path="/event-site/*" element={<EventWebsitePage />} />
+            <Route path="/profile" element={<ProfileOverviewPage />} />
+            <Route path="/profile/tournaments" element={<ProfileTournamentsPage />} />
+            <Route path="/profile/tournaments/:tournamentId" element={<ProfileTournamentsPage />} />
+            <Route path="/profile/tournaments/:tournamentId/:screen" element={<ProfileTournamentsPage />} />
+            <Route path="/profile/tournaments/:tournamentId/:screen/:sub" element={<ProfileTournamentsPage />} />
           </Routes>
         </main>
 

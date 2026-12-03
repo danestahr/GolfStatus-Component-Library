@@ -1,0 +1,72 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.etf {
+  display: flex;
+  flex-direction: column;
+}
+
+.etf-bold {
+  font-weight: $bold-font-weight;
+}
+
+.etf-muted {
+  opacity: $medium-opacity;
+}
+
+.etf-players {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  width: 100%;
+}
+
+.etf-player-row {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+  transition: opacity 0.3s ease;
+
+  &--dragging {
+    opacity: 0.5;
+  }
+}
+
+.etf-player {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+  padding: $x-large-pad;
+  border-radius: $medium-radius;
+  background: $white;
+  box-shadow: $first-layer-shadow;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+}
+
+.etf-player-photo {
+  flex: none;
+  width: 54px;
+  height: 54px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.etf-player-info {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.etf-grip {
+  flex: none;
+  padding: $medium-pad $medium-large-pad;
+  color: $grey-800;
+  cursor: grab;
+}

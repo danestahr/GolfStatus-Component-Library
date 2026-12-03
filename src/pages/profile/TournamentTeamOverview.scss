@@ -1,0 +1,286 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.tto {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+    @include gs-font($large-font, $bold-font-weight, normal);
+    line-height: 1.2;
+  }
+}
+
+.tto-bold {
+  font-weight: $bold-font-weight;
+}
+
+.tto-muted {
+  opacity: $medium-opacity;
+}
+
+// ── Hero ──
+
+.tto-hero {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tto-hero-top {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+}
+
+.tto-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x-large-pad;
+}
+
+.tto-hero-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+.tto-avatars {
+  display: flex;
+
+  img {
+    width: 54px;
+    height: 54px;
+    box-sizing: content-box;
+    padding: 2px;
+    border: 2px solid $grey-100;
+    border-radius: 50%;
+    object-fit: cover;
+    background: $white;
+
+    & + img {
+      margin-left: -16px;
+    }
+  }
+}
+
+.tto-team-name {
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.tto-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $medium-pad;
+}
+
+.tto-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: $medium-pad;
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: $grey-100;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+
+  svg {
+    font-size: $x-small-font;
+  }
+
+  &--checked-in {
+    background: #00767c;
+    color: $white;
+  }
+}
+
+// ── Players ──
+
+.tto-section {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tto-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $large-pad;
+}
+
+.tto-tile {
+  padding: $x-large-pad;
+  border: 0;
+  border-radius: $medium-radius;
+  background: $white;
+  box-shadow: $first-layer-shadow;
+  text-align: left;
+}
+
+.tto-player {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+}
+
+.tto-player-row {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+}
+
+.tto-player-photo {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  box-sizing: border-box;
+  border: 2px solid $grey-100;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tto-player-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $x-small-pad;
+}
+
+.tto-player-tags {
+  display: flex;
+  align-items: center;
+  gap: $medium-large-pad;
+  margin-top: $medium-pad;
+
+  svg {
+    font-size: $x-small-font;
+  }
+}
+
+.tto-pill {
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: $green-200;
+  color: $green-800;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+}
+
+.tto-player-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+.tto-notes {
+  padding: $large-pad;
+  border-radius: $medium-radius;
+  background: #e0f7f8;
+}
+
+.tto-overline {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+  opacity: $medium-opacity;
+}
+
+// Team code: the code and a copy button in a grey bar under the hero chips.
+.tto-code {
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $large-pad;
+  padding: $large-pad;
+  background: #f3f3f3;
+}
+
+// Round: tile with the round's details and its Scorecard / Hole Assignments buttons.
+.tto-round {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+  flex-wrap: wrap;
+}
+
+.tto-round-info {
+  flex: 1;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: $medium-large-pad;
+}
+
+.tto-round-name {
+  @include gs-font($medium-font, $bold-font-weight, normal);
+}
+
+.tto-round-actions {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: $medium-pad;
+  width: 200px;
+
+  gs-button {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+  }
+
+  @media (max-width: 600px) {
+    width: 100%;
+  }
+}
+
+.tto-well {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: $x-large-pad;
+  border-radius: $medium-radius;
+  background: #f3f3f3;
+}
+
+.tto-card {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: $x-large-pad;
+  border-radius: $medium-radius;
+  background: $white;
+}
+
+.tto-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $large-pad;
+}
+
+.tto-card-block {
+  display: flex;
+  flex-direction: column;
+  gap: $medium-large-pad;
+
+  &--ruled {
+    padding-bottom: $x-large-pad;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+}

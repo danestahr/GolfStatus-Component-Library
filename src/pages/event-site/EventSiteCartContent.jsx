@@ -151,7 +151,7 @@ const SLIDE_OUT_BY_FORM = { 'Sponsor Details': EventSiteSponsorSlideOut, 'Team D
 
 const splitMockContact = () => {
   const [firstName, ...rest] = MOCK_CONTACT.name.split(' ')
-  return { firstName, lastName: rest.join(' '), email: MOCK_CONTACT.email, phone: MOCK_CONTACT.phone }
+  return { firstName, lastName: rest.join(' '), email: MOCK_CONTACT.email, phone: MOCK_CONTACT.phone, textUpdates: false }
 }
 
 function CartPackage({ item, cart, ctaColor, btn }) {

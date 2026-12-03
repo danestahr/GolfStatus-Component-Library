@@ -18,7 +18,7 @@ const registrationCloses = iso => {
 
 // Event site card (Figma "Hero Banner"), in two shapes that follow the card's
 // own width (a container query in the SCSS): wide, with a preview of the site
-// beside its registration status; narrow, stacked, with an "Active" pill and
+// beside its registration status; narrow, stacked, with an "Public registration" pill and
 // no preview. A tournament with no site yet gets a prompt to build one.
 export default function EventSiteBanner({ tournament, onView, onEdit }) {
   const [copied, setCopied] = useState(false)
@@ -37,57 +37,63 @@ export default function EventSiteBanner({ tournament, onView, onEdit }) {
   return (
     <div className="es-banner-wrap">
       <section className="es-banner">
-        <div className="es-banner-top">
-          <div className="es-banner-details">
-            <div className="es-banner-name">{tournament.name} Site</div>
-            {published ? (
-              <a className="es-banner-url" href={url} onClick={e => { e.preventDefault(); onView() }}>{url}</a>
-            ) : (
-              <div className="es-banner-text">Your website is how players register and sponsors find you.</div>
-            )}
-          </div>
-
-          <div className="es-banner-actions">
-            <GSButton
-              title={published ? 'Edit' : 'Build Site'}
-              buttonIcon={faPen}
-              type="white"
-              onClick={onEdit}
-              isFocusable
-            />
-            {published && (
-              <>
-                <GSButton buttonIcon={copied ? faCheck : faLink} type="black" onClick={copy} isFocusable />
-              </>
-            )}
-          </div>
-        </div>
-
         {published && (
           <>
-            <hr className="es-banner-divider" />
-            <div className="es-banner-bottom">
-              <div className="es-banner-preview">
-                <EventSiteDeviceMockup
-                  primaryColor={savedStyle ? savedStyle.primaryColor : golfstatusColors.grey800}
-                  secondaryColor={savedStyle ? savedStyle.secondaryColor : golfstatusColors.grey800}
-                  neutralTint={savedStyle ? savedStyle.neutralTint : 'golfstatus'}
-                  buttonStyles={savedStyle?.buttonStyles}
-                />
-              </div>
+            <div className="es-banner-preview">
+              <EventSiteDeviceMockup
+                primaryColor={savedStyle ? savedStyle.primaryColor : golfstatusColors.grey800}
+                secondaryColor={savedStyle ? savedStyle.secondaryColor : golfstatusColors.grey800}
+                neutralTint={savedStyle ? savedStyle.neutralTint : 'golfstatus'}
+                buttonStyles={savedStyle?.buttonStyles}
+              />
+            </div>
+            <div className="es-banner-vdivider" />
+          </>
+        )}
+
+        <div className="es-banner-main">
+          <div className="es-banner-top">
+            <div className="es-banner-details">
+              <div className="es-banner-name">Event Site</div>
+              {published ? (
+                <a className="es-banner-url" href={url} onClick={e => { e.preventDefault(); onView() }}>
+                  <span className="es-banner-url-full">{url}</span>
+                  <span className="es-banner-url-short">View Site</span>
+                </a>
+              ) : (
+                <div className="es-banner-text">Your website is how players register and sponsors find you.</div>
+              )}
+            </div>
+
+            <div className="es-banner-actions">
+              <GSButton
+                title={published ? 'Edit' : 'Build Site'}
+                buttonIcon={faPen}
+                type="white"
+                onClick={onEdit}
+                isFocusable
+              />
+              {published && (
+                <GSButton buttonIcon={copied ? faCheck : faLink} type="black" onClick={copy} isFocusable />
+              )}
+            </div>
+          </div>
+
+          {published && (
+            <>
+              <hr className="es-banner-divider" />
               <div className="es-banner-status">
-                <span className="es-banner-pill">
-                  <FontAwesomeIcon icon={faEye} />
-                  <span className="es-banner-pill-wide">Public registration</span>
-                  <span className="es-banner-pill-narrow">Active</span>
-                </span>
                 <span className="es-banner-closes">
                   Registration is open to the public until 12:00 PM on {registrationCloses(tournament.startISO)}
                 </span>
+                <span className="es-banner-pill">
+                  <FontAwesomeIcon icon={faEye} />
+                  Public registration
+                </span>
               </div>
-            </div>
-          </>
-        )}
+            </>
+          )}
+        </div>
       </section>
     </div>
   )

@@ -5,6 +5,7 @@ import { faChevronDown } from '@fortawesome/free-solid-svg-icons'
 import GSButton from '../../gs-lib/components/gs-button'
 import GSToggle from '../../gs-lib/components/gs-toggle'
 import EventSiteSlideOut from './EventSiteSlideOut.jsx'
+import EventSiteTextUpdatesField from './EventSiteTextUpdatesField.jsx'
 
 const PLAYER_COUNT = 4
 const TEE_LOCATIONS = ['Front 9', 'Back 9', 'Shotgun']
@@ -12,7 +13,7 @@ const TEES = ['Championship', 'Blue', 'White', 'Gold', 'Red']
 const CUSTOM_OPTIONS = ['Option 1', 'Option 2', 'Option 3']
 
 const EMPTY_PLAYER = {
-  useContact: false, firstName: '', lastName: '', email: '', phone: '', notes: '', ghin: '', handicap: '',
+  useContact: false, firstName: '', lastName: '', email: '', phone: '', textUpdates: false, notes: '', ghin: '', handicap: '',
   custom1: '', custom2: '', tee: '', teeLocation: '',
 }
 const EMPTY_ANSWERS = { question1: '', question2: '' }
@@ -121,6 +122,7 @@ function PlayerFields({ index, player, submitted, onChange }) {
         {text('lastName', 'Last Name', { required: true })}
         {text('email', 'Email Address', { type: 'email' })}
         {text('phone', 'Phone Number', { type: 'tel' })}
+        <EventSiteTextUpdatesField value={player.textUpdates} disabled={locked} onChange={v => onChange({ textUpdates: v })} />
         <div className="es-slide-out-field">
           <label htmlFor={`${id}-notes`}>Player Notes</label>
           <textarea id={`${id}-notes`} placeholder="Player Notes" value={player.notes} onChange={e => onChange({ notes: e.target.value })} />

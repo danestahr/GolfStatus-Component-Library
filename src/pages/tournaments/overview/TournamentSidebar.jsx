@@ -21,7 +21,7 @@ export const NAV_ITEMS = [
   { id: 'revenue', label: 'Revenue Enhancements', external: true },
 ]
 
-// Dark left rail on desktop; below 1100px it becomes a drawer the top bar's
+// Dark left rail on desktop; below 900px it becomes a drawer the top bar's
 // menu button opens (see TournamentOverviewPage.scss for the breakpoint).
 // Where an item goes for a given tournament: Overview and Event Site live
 // under /tournaments/:id; everything else keeps its prototype route for now.

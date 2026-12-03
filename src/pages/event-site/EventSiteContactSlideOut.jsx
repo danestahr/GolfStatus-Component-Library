@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 
 import GSButton from '../../gs-lib/components/gs-button'
 import EventSiteSlideOut from './EventSiteSlideOut.jsx'
+import EventSiteTextUpdatesField from './EventSiteTextUpdatesField.jsx'
 
 const FIELDS = [
   { key: 'firstName', label: 'First Name', type: 'text', autoComplete: 'given-name' },
@@ -9,7 +10,7 @@ const FIELDS = [
   { key: 'email', label: 'Email Address', type: 'email', autoComplete: 'email' },
   { key: 'phone', label: 'Phone Number', type: 'tel', autoComplete: 'tel' },
 ]
-const EMPTY = { firstName: '', lastName: '', email: '', phone: '' }
+const EMPTY = { firstName: '', lastName: '', email: '', phone: '', textUpdates: false }
 
 // "Contact Details" slide-out (Figma "Registration - Donations - Cart -
 // Checkout"), opened from the cart's Add/Edit Details. All four fields required.
@@ -50,18 +51,23 @@ export default function EventSiteContactSlideOut({ isOpen, onClose, initial, onS
       {FIELDS.map(({ key, label, type, autoComplete }) => {
         const invalid = submitted && !values[key].trim()
         return (
-          <div key={key} className={`es-slide-out-field${invalid ? ' invalid' : ''}`}>
-            <label htmlFor={`es-contact-${key}`}>{label} *</label>
-            <input
-              id={`es-contact-${key}`}
-              type={type}
-              autoComplete={autoComplete}
-              placeholder={label}
-              value={values[key]}
-              onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))}
-            />
-            {invalid && <span className="error">Required</span>}
-          </div>
+          <Fragment key={key}>
+            <div className={`es-slide-out-field${invalid ? ' invalid' : ''}`}>
+              <label htmlFor={`es-contact-${key}`}>{label} *</label>
+              <input
+                id={`es-contact-${key}`}
+                type={type}
+                autoComplete={autoComplete}
+                placeholder={label}
+                value={values[key]}
+                onChange={e => setValues(prev => ({ ...prev, [key]: e.target.value }))}
+              />
+              {invalid && <span className="error">Required</span>}
+            </div>
+            {key === 'phone' && (
+              <EventSiteTextUpdatesField value={values.textUpdates} onChange={v => setValues(prev => ({ ...prev, textUpdates: v }))} />
+            )}
+          </Fragment>
         )
       })}
       </div>

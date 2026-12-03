@@ -9,19 +9,40 @@
 
 .es-banner {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: $x-large-pad;
   height: 100%;
   padding: 36px $x-large-pad;
   border-radius: $large-radius;
-  background: $grey-800;
+  background: $grey-900;
   color: $white;
   font-family: $font-family;
   box-sizing: border-box;
 }
 
-.es-banner-top,
-.es-banner-bottom {
+// Wide: site preview, a vertical hairline, then title/actions over status.
+.es-banner-preview {
+  flex: none;
+  width: 360px;
+  max-width: 40%;
+}
+
+.es-banner-vdivider {
+  flex: none;
+  align-self: stretch;
+  width: 0;
+  border-left: 1px solid rgba($white, 0.2);
+}
+
+.es-banner-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+}
+
+.es-banner-top {
   display: flex;
   align-items: center;
   gap: $x-large-pad;
@@ -53,6 +74,10 @@
   cursor: pointer;
 }
 
+.es-banner-url-short {
+  display: none;
+}
+
 .es-banner-actions {
   flex: none;
   display: flex;
@@ -68,22 +93,11 @@
   border-top: 1px solid rgba($white, 0.2);
 }
 
-.es-banner-bottom {
-  justify-content: space-between;
-}
-
-.es-banner-preview {
-  flex: none;
-  width: 300px;
-  max-width: 100%;
-}
-
 .es-banner-status {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
-  gap: $medium-large-pad;
-  text-align: right;
+  align-items: flex-start;
+  gap: 12px;
   @include gs-font($small-font, $regular-font-weight, normal);
   line-height: $regular-line-height;
   color: rgba($white, 0.7);
@@ -102,71 +116,35 @@
   white-space: nowrap;
 }
 
-.es-banner-pill-narrow {
-  display: none;
-}
-
-// Narrow shape (Figma's 300px card): stacked, no site preview, the primary
-// button stretching beside the two icon buttons, status left-aligned.
+// Narrow (Figma's 352px card): no preview; "View Site" link beside icon-only
+// edit and copy-link buttons, then the registration status.
 @container (max-width: 560px) {
-  .es-banner-top {
-    flex-direction: column;
-    align-items: stretch;
-    gap: $x-large-pad;
+  .es-banner {
+    padding: 36px $x-large-pad;
   }
 
-  .es-banner-actions {
-    gap: 10px;
-
-    gs-button:first-child {
-      flex: 1;
-    }
-  }
-
-  .es-banner-preview {
+  .es-banner-preview,
+  .es-banner-vdivider {
     display: none;
   }
 
-  .es-banner-status {
-    align-items: flex-start;
-    text-align: left;
-    gap: 12px;
-  }
-
-  .es-banner-pill-wide {
+  .es-banner-url-full {
     display: none;
   }
 
-  .es-banner-pill-narrow {
+  .es-banner-url-short {
     display: inline;
   }
+
+  .es-banner-actions .button-title {
+    display: none;
+  }
 }
 
-// Phone (Figma): compact card — title and URL beside an icon-only edit
-// button; the link button, divider and registration row drop away.
-@media (max-width: 700px) {
-  .es-banner {
-    padding: $x-large-pad;
-  }
-
-  .es-banner-top {
-    flex-direction: row;
-    align-items: center;
-  }
-
-  .es-banner-actions {
-    gs-button:first-child {
-      flex: none;
-    }
-
-    .button-title,
-    gs-button:not(:first-child) {
-      display: none;
-    }
-  }
-
-  .es-banner-divider,
-  .es-banner-bottom {
+// Hide the site preview (and its divider) at 1100px and below.
+@media (max-width: 1100px) {
+  .es-banner-preview,
+  .es-banner-vdivider {
     display: none;
   }
 }

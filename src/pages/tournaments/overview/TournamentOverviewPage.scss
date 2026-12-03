@@ -1,6 +1,6 @@
 @import '../../../gs-lib/styles/golfstatus.scss';
 
-$to-breakpoint: 1100px;
+$to-breakpoint: 900px;
 
 .to-page {
   display: flex;
@@ -69,13 +69,58 @@ $to-breakpoint: 1100px;
   flex-direction: column;
   gap: 56px;
   padding: 56px 24px;
-  background: $grey-900;
+  background: $black;
   color: $white;
 }
 
 // Header: image, name, organization and status on the left; Copy and
 // Settings on the right.
+.to-hero-row {
+  display: flex;
+  align-items: stretch;
+  gap: $x-large-pad;
+
+  // Stack the header and the button group below 1100px.
+  @media (max-width: 1100px) {
+    flex-direction: column;
+  }
+}
+
+// Hairline between the header and the button group: vertical beside it,
+// horizontal once stacked.
+.to-hero-divider {
+  flex: none;
+  width: 0;
+  border-left: 1px solid rgba($white, 0.2);
+
+  @media (max-width: 1100px) {
+    width: 100%;
+    border-left: 0;
+    border-top: 1px solid rgba($white, 0.2);
+  }
+}
+
+// Three stacked buttons beside the header (252px wide).
+.to-quick-actions {
+  flex: none;
+  width: 252px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: $medium-pad;
+
+  gs-button {
+    width: 100%;
+  }
+
+  @media (max-width: 1100px) {
+    width: 100%;
+  }
+}
+
 .to-header {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -121,80 +166,60 @@ $to-breakpoint: 1100px;
   opacity: $medium-opacity;
 }
 
+// Labeled buttons stacked in a column, each 300px wide.
 .to-header-actions {
   display: flex;
   flex-direction: column;
+  align-items: stretch;
   gap: $medium-pad;
   flex: none;
-
-  // Icon-only on tablet and phone.
-  @media (max-width: $to-breakpoint) {
-    .button-title {
-      display: none;
-    }
-  }
+  width: auto;
+  max-width: 100%;
 
 }
 
-// Bento row: event site details (75%) beside the checklist (25%, never
-// narrower than its min width); stacks on tablet and phone.
+// Hero row: the event site card, full width. (The Event Planner card is
+// hidden for now; the checklist opens at /tournaments/:id/checklist.)
 .to-bento {
   display: grid;
-  grid-template-columns: 3fr minmax(400px, 1fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
 
   > * {
     min-width: 0;
   }
-
-  // Tablet: the two cards split the row evenly.
-  @media (max-width: $to-breakpoint) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  // Phone: stacked.
-  @media (max-width: 700px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 // ── Sections ──
-// Bento grid on light grey: two columns (one on phone). Each tile is half
-// width or, with span 4 in SECTIONS, the full row.
+// List of management areas (Figma): full-width rows divided by hairlines.
 
 .to-sections {
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: $large-pad;
-  padding: ($small-layout-pad + $large-pad) 24px $small-layout-pad;
-  background: $grey-50;
-
-  @media (max-width: 700px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  display: flex;
+  flex-direction: column;
+  background: $white;
 }
 
 .to-section {
-  display: flex;
-  flex-direction: column;
-  gap: $x-large-pad;
   min-width: 0;
-  padding: $x-large-pad;
-  border-radius: $large-radius;
-  background: $white;
-  box-shadow: $first-layer-shadow;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
-// Tiles are either half width or full width.
-.to-section--span-4 { grid-column: 1 / -1; }
-
-// Header: same as the Event Planner card's head (cl-widget-head) — title and
-// subtitle on the left, the action button on the right.
 .to-section-header {
   display: flex;
   align-items: center;
   gap: $x-large-pad;
+  width: 100%;
+  padding: $large-pad 24px;
+  border: 0;
+  background: none;
+  color: $grey-800;
+  font-family: $font-family;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: $grey-50;
+  }
 }
 
 .to-section-text {
@@ -202,52 +227,48 @@ $to-breakpoint: 1100px;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: $small-pad;
 }
 
 .to-section-title {
-  @include gs-font($large-font, $bold-font-weight, normal);
-  line-height: 1.2;
-  color: $grey-800;
+  @include gs-font($small-font, $bold-font-weight, normal);
+  line-height: $regular-line-height;
 }
 
 .to-section-description {
   @include gs-font($small-font, $regular-font-weight, normal);
   line-height: $regular-line-height;
-  color: $grey-800;
   opacity: $medium-opacity;
 }
 
 // ── Round cards ──
 
-// Scrolls edge to edge inside its card: negative margins pull the scroller
-// out to the card's edges and padding puts the first/last tile back in line
-// with the header, so tiles slide under the card edge instead of being cut
-// off at its padding.
+// Grey band under the Rounds row; the cards scroll sideways.
 .to-rounds {
   display: flex;
   gap: $large-pad;
-  margin: 0 (-$x-large-pad) (-$x-large-pad);
-  padding: 0 $x-large-pad $x-large-pad;
+  padding: $large-pad 24px;
   overflow-x: auto;
+  background: $grey-50;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
 }
 
 .to-round {
-  flex: 0 0 300px;
+  flex: 0 0 auto;
+  width: 300px;
   display: flex;
   flex-direction: column;
   gap: $medium-large-pad;
-  padding: $x-large-pad;
+  padding: $large-pad;
   border-radius: $medium-radius;
   background: $white;
-  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: $first-layer-shadow;
 }
 
 .to-round-info {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: $medium-large-pad;
+  gap: $medium-pad;
 }
 
 .to-round-number {

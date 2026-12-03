@@ -12,7 +12,7 @@ $ts-width: 300px;
   background: $black;
   color: $white;
 
-  @media (max-width: 1100px) {
+  @media (max-width: 900px) {
     position: fixed;
     left: 0;
     top: 0;
@@ -30,7 +30,7 @@ $ts-width: 300px;
 .ts-overlay {
   display: none;
 
-  @media (max-width: 1100px) {
+  @media (max-width: 900px) {
     display: block;
     position: fixed;
     inset: 0;

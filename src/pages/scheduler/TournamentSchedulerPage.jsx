@@ -2802,7 +2802,9 @@ export default function TournamentSchedulerPage() {
                 {/* "Add Tee Times" — a plain Tee Time Start round (just the
                     one start) gets a labeled button that adds one more tee
                     time at a time. Two Tee Interval shares that one button
-                    across every start instead, so a single tap grows all of
+                    across every sta
+                    
+                    rt instead, so a single tap grows all of
                     them (Front 9/Back 9, or however many courses) together —
                     same label, since it's adding tee times either way. */}
                 {roundUsesTeeTimes(activeRound) && !holeSearch && (

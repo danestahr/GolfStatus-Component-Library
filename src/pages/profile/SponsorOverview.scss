@@ -1,0 +1,137 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.spo {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+    @include gs-font($medium-font, $bold-font-weight, normal);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.spo-bold {
+  font-weight: $bold-font-weight;
+}
+
+.spo-muted {
+  opacity: $medium-opacity;
+}
+
+// ── Hero ──
+
+.spo-hero {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.spo-hero-top {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+}
+
+.spo-hero-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+}
+
+.spo-image {
+  width: 168px;
+  max-width: 100%;
+  aspect-ratio: 2 / 1;
+  border: 1px solid $grey-100;
+  border-radius: 4px;
+  background: #888;
+}
+
+.spo-name {
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.spo-overline {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+}
+
+// Website: a grey bar with the link and a button that opens it.
+.spo-website {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $large-pad;
+  padding: $large-pad;
+  background: #f3f3f3;
+}
+
+.spo-website-link {
+  font-weight: $bold-font-weight;
+  text-decoration: underline;
+}
+
+// ── Sponsored holes ──
+
+.spo-section {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+}
+
+.spo-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x-large-pad;
+  padding: $x-large-pad;
+  border-radius: $medium-radius;
+  background: $white;
+  box-shadow: $first-layer-shadow;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.spo-tile-info {
+  display: flex;
+  flex-direction: column;
+  gap: $medium-large-pad;
+}
+
+// Five to a row, the last row pushed to the right edge.
+.spo-holes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: $medium-pad;
+  width: 292px;
+  max-width: 100%;
+}
+
+.spo-hole {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: $medium-radius;
+  background: $grey-800;
+  color: $white;
+  @include gs-font($small-font, $bold-font-weight, normal);
+}

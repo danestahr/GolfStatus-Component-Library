@@ -4,8 +4,9 @@ import { faArrowCircleUp, faExternalLinkSquare } from '@fortawesome/free-solid-s
 
 import GSButton from '../../gs-lib/components/gs-button'
 import EventSiteSlideOut from './EventSiteSlideOut.jsx'
+import EventSiteTextUpdatesField from './EventSiteTextUpdatesField.jsx'
 
-const EMPTY = { name: '', website: '', message: '', image: '', appImage: '', contactName: '', contactEmail: '', contactPhone: '' }
+const EMPTY = { name: '', website: '', message: '', image: '', appImage: '', contactName: '', contactEmail: '', contactPhone: '', contactTextUpdates: false }
 
 // "Sponsor Details" slide-out (Figma "Registration - Donations - Cart -
 // Checkout"), opened from a Sponsorship package's form row in the cart.
@@ -16,7 +17,7 @@ export default function EventSiteSponsorSlideOut({ isOpen, onClose, initial, con
 
   useEffect(() => {
     if (isOpen) {
-      setValues(initial ?? { ...EMPTY, contactName: contact ? `${contact.firstName} ${contact.lastName}`.trim() : '', contactEmail: contact?.email ?? '', contactPhone: contact?.phone ?? '' })
+      setValues(initial ?? { ...EMPTY, contactName: contact ? `${contact.firstName} ${contact.lastName}`.trim() : '', contactEmail: contact?.email ?? '', contactPhone: contact?.phone ?? '', contactTextUpdates: !!contact?.textUpdates })
       setSubmitted(false)
     }
   }, [isOpen])
@@ -109,6 +110,7 @@ export default function EventSiteSponsorSlideOut({ isOpen, onClose, initial, con
             <label htmlFor="es-sponsor-contact-phone">Phone Number</label>
             <input id="es-sponsor-contact-phone" type="tel" autoComplete="tel" placeholder="Phone Number" value={values.contactPhone} onChange={e => set('contactPhone', e.target.value)} />
           </div>
+          <EventSiteTextUpdatesField value={values.contactTextUpdates} onChange={v => set('contactTextUpdates', v)} />
         </div>
       </div>
     </EventSiteSlideOut>

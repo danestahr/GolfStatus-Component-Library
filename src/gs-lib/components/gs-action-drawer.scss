@@ -12,7 +12,7 @@ gs-action-drawer {
     width: 100%;
 
     gs-list-item {
-      margin: $small-pad;
+      margin: 0;
       max-width: 240px;
       @include large-phone() {
         max-width: 100%;

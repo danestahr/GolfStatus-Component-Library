@@ -1,12 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import {
-  faArrowRight, faBars, faBolt, faClone, faGear, faListCheck, faMessage, faPen,
+  faBars, faBolt, faChevronRight, faClone, faGear, faListCheck, faMessage, faPen, faSquareUpRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSButton from '../../../gs-lib/components/gs-button'
 import TournamentSidebar from './TournamentSidebar.jsx'
-import ChecklistWidget from './ChecklistWidget.jsx'
 import ChecklistPanel from './ChecklistPanel.jsx'
 import EventSiteBanner from './EventSiteBanner.jsx'
 import { getChecklist } from '../../../data/mockChecklist'
@@ -94,7 +93,7 @@ function RoundCard({ round, onAction }) {
 export default function TournamentOverviewPage() {
   const { tournamentId } = useParams()
   const navigate = useNavigate()
-  useLocation() // re-renders when navigating between tournaments
+  const location = useLocation() // re-renders when navigating between tournaments
   const [menuOpen, setMenuOpen] = useState(false)
 
   const tournament = findCreatedTournament(tournamentId) ?? findTournament(tournamentId) ?? TOURNAMENTS[0]
@@ -104,11 +103,12 @@ export default function TournamentOverviewPage() {
 
   // Checklist items are held here so the widget and the slide-out stay in sync.
   const [items, setItems] = useState(() => getChecklist(tournament))
-  const [panelOpen, setPanelOpen] = useState(false)
+  // The checklist is not shown on the overview; /tournaments/:id/checklist opens
+  // its slide-out directly over the page.
+  const panelOpen = /\/checklist\/?$/.test(location.pathname)
 
   useEffect(() => {
     setItems(getChecklist(tournament))
-    setPanelOpen(false)
   }, [tournament.id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const go = to => {
@@ -129,7 +129,7 @@ export default function TournamentOverviewPage() {
       />
 
       <div className="to-main">
-        {/* Below 1100px the sidebar becomes a drawer opened from this bar. */}
+        {/* Below 900px the sidebar becomes a drawer opened from this bar. */}
         <header className="to-topbar">
           <img src={logo} alt="" />
           <span>Tournament Management</span>
@@ -139,6 +139,7 @@ export default function TournamentOverviewPage() {
         </header>
 
         <div className="to-hero">
+          <div className="to-hero-row">
           <div className="to-header">
             <div className="to-header-info">
               <div className="to-header-image">{image && <img src={image} alt="" />}</div>
@@ -155,37 +156,45 @@ export default function TournamentOverviewPage() {
             </div>
           </div>
 
+          <div className="to-hero-divider" />
+
+          {/* Placeholder labels, as in Figma. */}
+          <div className="to-quick-actions">
+            <GSButton title="Label" type="green" isFocusable />
+            <GSButton title="Label" type="black" isFocusable />
+            <GSButton title="Label" type="black" isFocusable />
+          </div>
+          </div>
+
           <div className="to-bento">
             <EventSiteBanner
               tournament={tournament}
               onView={() => window.open('/event-site', '_blank')}
               onEdit={() => go(`/tournaments/${tournament.id}/event-site-packages`)}
             />
-            <ChecklistWidget items={items} tournament={tournament} onOpen={() => setPanelOpen(true)} />
           </div>
         </div>
 
-        {/* Bento grid: each area of management is a card with a header, a
-            description and an action button, plus a body that can hold its own
-            grid or flex content. `span` is its width in grid columns. */}
+        {/* Management areas as a list (Figma): each row is a title and
+            description with a chevron (or external-link icon); Rounds is
+            followed by its round cards on a grey band. */}
         <div className="to-sections">
           {SECTIONS.map(section => (
-            <section key={section.id} className={`to-section to-section--span-${section.span}`}>
-              <div className="to-section-header">
-                <div className="to-section-text">
-                  <div className="to-section-title">{section.title}</div>
-                  <div className="to-section-description">{section.description}</div>
-                </div>
-                <GSButton
-                  buttonIcon={faArrowRight}
-                  type="light-grey"
-                  onClick={() => section.to && go(section.to)}
-                  isFocusable
-                />
-              </div>
+            <section key={section.id} className="to-section">
+              <button
+                type="button"
+                className="to-section-header"
+                onClick={() => section.to && go(section.to)}
+              >
+                <span className="to-section-text">
+                  <span className="to-section-title">{section.title}</span>
+                  <span className="to-section-description">{section.description}</span>
+                </span>
+                <FontAwesomeIcon icon={section.external ? faSquareUpRight : faChevronRight} />
+              </button>
 
               {section.id === 'rounds' && rounds.length > 0 && (
-                <div className="to-section-body to-rounds">
+                <div className="to-rounds">
                   {rounds.map(round => (
                     <RoundCard key={round.number} round={round} onAction={action => action.to && go(action.to)} />
                   ))}
@@ -197,7 +206,7 @@ export default function TournamentOverviewPage() {
 
         <ChecklistPanel
           isOpen={panelOpen}
-          onClose={() => setPanelOpen(false)}
+          onClose={() => navigate(`/tournaments/${tournament.id}`)}
           tournament={tournament}
           items={items}
           onItemsChange={setItems}

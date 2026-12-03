@@ -1,0 +1,9 @@
+// "Main Contact?" stays on one line beside the toggle instead of wrapping
+// when the header gets narrow.
+.epf-header gs-toggle {
+  flex: none;
+
+  .toggle-label {
+    white-space: nowrap;
+  }
+}

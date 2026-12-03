@@ -1,0 +1,173 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.tdv2 {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.tdv2-bold {
+  font-weight: $bold-font-weight;
+}
+
+.tdv2-muted {
+  opacity: $medium-opacity;
+}
+
+.tdv2-title {
+  @include gs-font($medium-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.tdv2-pill {
+  align-self: flex-start;
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: $green-200;
+  color: $green-800;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+}
+
+// ── Hero ──
+
+.tdv2-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: $medium-large-pad;
+  min-height: 304px;
+  box-sizing: border-box;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.tdv2-hero-images {
+  display: flex;
+  gap: $medium-large-pad;
+}
+
+.tdv2-hero-image {
+  width: 168px;
+  aspect-ratio: 2 / 1;
+  overflow: hidden;
+  border: 1px solid $grey-100;
+  border-radius: 4px;
+  background: #888;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.tdv2-hero-name {
+  @include gs-font($x-large-font, $bold-font-weight, normal);
+  line-height: 1;
+  margin-bottom: $medium-pad;
+}
+
+// ── Summary sections ──
+
+.tdv2-section {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid $grey-100;
+}
+
+.tdv2-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x-large-pad;
+
+  h3 {
+    @include gs-font($large-font, $bold-font-weight, normal);
+    line-height: 1;
+  }
+}
+
+.tdv2-card {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+  padding: 36px $x-large-pad;
+  border-radius: 16px;
+  background: #f3f3f3;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+
+  &:hover {
+    background: #e9e9e9;
+  }
+}
+
+.tdv2-card-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $medium-large-pad;
+
+  > div:not(.tdv2-sponsor-image) {
+    width: 100%;
+  }
+
+}
+
+// Payment type / date / order type, set apart from the price above.
+.tdv2-order-meta {
+  margin-top: $medium-large-pad;
+}
+
+.tdv2-avatars {
+  display: flex;
+
+  img {
+    width: 54px;
+    height: 54px;
+    box-sizing: content-box;
+    padding: 2px;
+    border: 2px solid $grey-100;
+    border-radius: 50%;
+    object-fit: cover;
+    // Solid fill so a transparent avatar (the placeholder) doesn't show the
+    // picture it overlaps through it.
+    background: $white;
+
+    & + img {
+      margin-left: -16px;
+    }
+  }
+}
+
+.tdv2-code {
+  display: inline-flex;
+  align-items: center;
+  gap: $medium-pad;
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: #e6e6e6;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+}
+
+.tdv2-sponsor-image {
+  width: 168px;
+  height: 84px;
+  max-width: 100%;
+  border: 1px solid $grey-100;
+  border-radius: 4px;
+  background: #888;
+}
