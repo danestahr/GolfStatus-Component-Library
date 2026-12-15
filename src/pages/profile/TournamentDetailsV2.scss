@@ -37,30 +37,75 @@
 
 // ── Hero ──
 
-.tdv2-hero {
+.tdv2-banner {
+  width: 100%;
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 1;
+    object-fit: cover;
+    border-radius: 16px;
+  }
+}
+
+.tdv2-hero-wrap {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: $medium-large-pad;
-  min-height: 304px;
-  box-sizing: border-box;
+  gap: 36px;
   padding: 56px $x-large-pad;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+// Details and images split the width 50/50.
+.tdv2-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: $x-large-pad;
+
+  // Mobile: the images wrap below the details, still side by side in a row.
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Event Site button under the facility; full width on mobile.
+.tdv2-site-button {
+  @media (max-width: 600px) {
+    align-self: stretch;
+
+    gs-button {
+      box-sizing: border-box;
+      width: 100%;
+      justify-content: center;
+    }
+  }
+}
+
+.tdv2-hero-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $medium-large-pad;
+  min-width: 0;
+}
+
+// Images share one row, each taking an equal share with a 12px gap: two are
+// small, a single one fills the whole width.
 .tdv2-hero-images {
   display: flex;
-  gap: $medium-large-pad;
+  gap: 12px;
 }
 
 .tdv2-hero-image {
-  width: 168px;
+  flex: 1 1 0;
+  min-width: 0;
   aspect-ratio: 2 / 1;
   overflow: hidden;
   border: 1px solid $grey-100;
-  border-radius: 4px;
-  background: #888;
+  border-radius: 8px;
+  background: $white;
 
   img {
     width: 100%;
@@ -134,12 +179,17 @@
 .tdv2-avatars {
   display: flex;
 
+  // Cyan stroke once the team is checked in; grey until then.
+  &.is-checked-in img {
+    border-color: $cyan-300;
+  }
+
   img {
     width: 54px;
     height: 54px;
     box-sizing: content-box;
-    padding: 2px;
-    border: 2px solid $grey-100;
+    padding: 3px;
+    border: 3px solid $grey-200;
     border-radius: 50%;
     object-fit: cover;
     // Solid fill so a transparent avatar (the placeholder) doesn't show the
@@ -170,4 +220,29 @@
   border: 1px solid $grey-100;
   border-radius: 4px;
   background: #888;
+}
+
+.tdv2-team-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+.tdv2-checked-in {
+  display: inline-flex;
+  align-items: center;
+  gap: $medium-pad;
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: #00767c;
+  color: $white;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+
+  // Grey until the team checks in.
+  &.is-not {
+    background: $grey-200;
+    color: $grey-800;
+  }
 }

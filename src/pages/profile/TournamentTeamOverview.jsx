@@ -1,8 +1,9 @@
-import { faCircleCheck, faClone, faFileLines, faPen, faPlus, faCircleUser } from '@fortawesome/free-solid-svg-icons'
+import { faFileLines, faPen, faPlus, faCircleUser } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSButton from '../../gs-lib/components/gs-button'
 import { avatarFor } from './profileAvatars'
 import { formatNames } from '../../data/profileTournamentStore'
+import TeamCard from './TeamCard'
 import './TournamentTeamOverview.scss'
 
 // Team Overview screen (Figma "Tournaments (Profile)" → team overview): the
@@ -10,41 +11,20 @@ import './TournamentTeamOverview.scss'
 // profile's single tournament side panel, so it has no panel of its own.
 export default function TournamentTeamOverview({ details, onEditTeam, onTeamForms, onEditPlayer, onPlayerForms, onAddPlayer }) {
   const { team, players, rounds, tees, teamHandicaps } = details
-  const copyCode = () => navigator.clipboard?.writeText(team.code).catch(() => {})
 
   return (
     <div className="tto">
       <div className="tto-hero">
-        <div className="tto-hero-top">
-        <div className="tto-hero-info">
-          <div className="tto-avatars">
-            {players.slice(0, 5).map(player => <img key={player.id} src={avatarFor(player)} alt="" />)}
-          </div>
-          <div>
-            <div className="tto-team-name">{team.name} ({team.adjustment})</div>
-            <div className="tto-muted">{formatNames(players.map(p => p.name))}</div>
-          </div>
-          <div className="tto-chips">
-            {team.checkedIn && (
-              <span className="tto-chip tto-chip--checked-in">
-                <FontAwesomeIcon icon={faCircleCheck} />
-                Checked In
-              </span>
-            )}
-          </div>
-        </div>
-        <div className="tto-hero-actions">
-          <GSButton buttonIcon={faFileLines} type="light-grey icon" isFocusable onClick={onTeamForms} />
-          <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditTeam} />
-        </div>
-        </div>
-        <div className="tto-code">
-          <div>
-            <div className="tto-overline">Team Code</div>
-            <div className="tto-bold">{team.code}</div>
-          </div>
-          <GSButton buttonIcon={faClone} type="light-grey icon" isFocusable onClick={copyCode} />
-        </div>
+        <TeamCard
+          team={team}
+          players={players}
+          actions={
+            <>
+              <GSButton buttonIcon={faFileLines} type="light-grey icon" isFocusable onClick={onTeamForms} />
+              <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditTeam} />
+            </>
+          }
+        />
       </div>
 
       <section className="tto-section">

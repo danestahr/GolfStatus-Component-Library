@@ -1,6 +1,8 @@
+import { orders as mockOrders } from './mockOrders.js'
+
 // Mock registration details for the signed-in person in a tournament —
 // their team, sponsor, players, rounds and orders — for the profile's
-// tournament details screens (pages/profile/TournamentDetailsV1.jsx).
+// tournament details screens (pages/profile/TournamentDetailsV2.jsx).
 export const PROFILE_TOURNAMENT_DETAILS = {
   team: {
     name: 'Team Name',
@@ -16,6 +18,9 @@ export const PROFILE_TOURNAMENT_DETAILS = {
     type: 'Sponsor Type',
     tier: '[Tier Name]',
     website: 'www.sponsorname.com',
+    contactName: 'First Last',
+    contactEmail: 'email@emailaddress.com',
+    contactPhone: '(000) 000-0000',
     description: '',
     // The long text on the sponsor overview — the In-App Sponsor Message.
     message:
@@ -30,6 +35,7 @@ export const PROFILE_TOURNAMENT_DETAILS = {
     {
       id: 'p1',
       avatar: 'photo',
+      appDownloaded: false,
       name: 'First Last',
       handicap: '+1.3/1 ADJ - GHIN',
       email: 'ipsum@loremipsum.com',
@@ -38,8 +44,8 @@ export const PROFILE_TOURNAMENT_DETAILS = {
       pro: true,
       note: "Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 150.",
     },
-    { id: 'p2', avatar: 'cyan', name: 'First Last', handicap: '+1.3/1 ADJ - GHIN', email: 'ipsum@loremipsum.com', phone: '(000) 000-0000', notes: 'Player Notes', pro: true },
-    { id: 'p3', avatar: 'placeholder', name: 'First Last', handicap: '+1.3/1 ADJ - GHIN', email: 'ipsum@loremipsum.com', phone: '(000) 000-0000', notes: 'Player Notes', pro: true },
+    { id: 'p2', avatar: 'cyan', appDownloaded: true, name: 'First Last', handicap: '+1.3/1 ADJ - GHIN', email: 'ipsum@loremipsum.com', phone: '(000) 000-0000', notes: 'Player Notes', pro: true },
+    { id: 'p3', appDownloaded: false, avatar: 'placeholder', name: 'First Last', handicap: '+1.3/1 ADJ - GHIN', email: 'ipsum@loremipsum.com', phone: '(000) 000-0000', notes: 'Player Notes', pro: true },
   ],
   rounds: [
     { id: 'r1', name: 'Round 1', status: 'Starting on Hole 1 A', format: '4 Person Scramble', courses: ['Course Name (9 Holes)', 'Course Name (9 Holes)'] },
@@ -59,55 +65,64 @@ export const PROFILE_TOURNAMENT_DETAILS = {
     { round: 'Round 1', value: '(+1.3/1 ADJ - GHIN)' },
     { round: 'Round 2', value: '(+1.3/1 ADJ - GHIN)' },
   ],
-  orders: [
-    {
-      id: 'o1',
-      number: '#00000',
-      buyer: 'First Last',
-      email: 'Email Address',
-      phone: 'Phone Number',
-      paymentType: '[Payment Type]',
-      dateTime: '12:00 AM on Jan 1, 2026',
-      orderType: 'Online Order',
-      amount: '$1,000.00',
-      status: 'Paid',
-      lineItems: [
-        { name: 'Package Name', amount: '$00.00', note: '2 x $0.00' },
-        { name: 'Package Name', amount: '$00.00', note: '2 x $0.00' },
-        { name: 'Package Name', amount: '$00.00', note: '2 x $0.00' },
-        { name: 'Donation', amount: '$00.00' },
-        { name: 'Fees', amount: '$00.00' },
-        { name: 'Discounts', amount: '-$00.00' },
-      ],
-      total: { amount: '$00.00', method: 'Credit Card ending in *0000', dateTime: '12:00 AM on Mon XX, 20XX' },
-      formResponses: [
-        { packageName: 'Package Name', question: 'Question', answers: [{ label: 'Answer', value: 'Team Name' }] },
-        {
-          packageName: 'Package Name',
-          question: 'Form Question',
-          answers: [
-            { label: 'Answer', value: 'Player Name' },
-            { label: 'Answer', value: 'Player Name' },
-            { label: 'Answer', value: 'Player Name' },
-            { label: 'Answer', value: 'Player Name' },
-          ],
-        },
-        { packageName: 'Package Name', question: 'Form Question', answers: [{ label: 'Answer', value: 'Sponsor Name' }] },
-      ],
-    },
-    {
-      id: 'o2',
-      number: '#00000',
-      buyer: 'First Last',
-      email: 'Email Address',
-      phone: 'Phone Number',
-      paymentType: '[Payment Type]',
-      dateTime: '12:00 AM on Jan 1, 2026',
-      orderType: 'Online Order',
-      amount: '$1,000.00',
-      status: 'Paid',
-      lineItems: [{ name: 'Package Name', amount: '$00.00', note: '2 x $0.00' }],
-      total: { amount: '$00.00', method: 'Credit Card ending in *0000', dateTime: '12:00 AM on Mon XX, 20XX' },
-    },
-  ],
+  // The same mock orders the Orders & Payouts page (/orders) uses, so an
+  // order here opens with the same line items and form responses. A
+  // tournament can have any number of them.
+  orders: ['ord-1001', 'ord-1002'].map(id => mockOrders.find(o => o.id === id)),
+}
+
+// ── Per-tournament overrides ────────────────────────────────────────────────
+// Anything not listed here falls back to PROFILE_TOURNAMENT_DETAILS above (one
+// team, one sponsor, two orders). A tournament can have several teams,
+// sponsors and orders: each team is { id, team, contact, players } and each
+// sponsor is { id, ...sponsor fields }.
+const orderById = id => mockOrders.find(o => o.id === id)
+
+const makePlayers = (prefix, people) =>
+  people.map(([name, avatar, appDownloaded], i) => ({
+    id: `${prefix}${i + 1}`,
+    avatar,
+    appDownloaded,
+    name,
+    handicap: '+1.3/1 ADJ - GHIN',
+    email: `${name.split(' ')[0].toLowerCase()}@email.com`,
+    phone: '(555) 010-0000',
+    notes: '',
+  }))
+
+const makeTeam = (id, name, code, adjustment, people, checkedIn, responsesTeamName) => {
+  const players = makePlayers(`${id}-p`, people)
+  return {
+    id,
+    responsesTeamName,
+    team: { name, adjustment, code, contactNames: players.map(p => p.name).join(', '), checkedIn },
+    contact: { fullName: players[0].name, email: players[0].email, phone: players[0].phone, textUpdates: false },
+    players,
+  }
+}
+
+const baseSponsor = PROFILE_TOURNAMENT_DETAILS.sponsor
+
+export const PROFILE_TOURNAMENT_DETAILS_BY_ID = {
+  // Spring Scramble: one team, one sponsor, one order.
+  t2: {
+    orders: [orderById('ord-1001')],
+  },
+  // Member-Guest Invitational: several teams, sponsors and orders.
+  t4: {
+    teams: [
+      makeTeam('team-a', 'Nguyen Family Four', 'NG4FAM01', '+1.3/1 ADJ', [['Emily Nguyen', 'photo', true], ['Paul Nguyen', 'cyan', false], ['Grace Nguyen', 'placeholder', false]], true, 'Nguyen Family Four'),
+      makeTeam('team-b', 'Park Family Foursome', 'PRK4SOME', '+0.8/1 ADJ', [['Linda Park', 'cyan', true], ['Sam Park', 'placeholder', true]], false, 'Park Family Foursome'),
+      makeTeam('team-c', 'Fairway Fanatics', 'FWYFAN22', '+2.1/1 ADJ', [['Dana Brooks', 'photo', false], ['Chris Lee', 'cyan', false], ['Maya Patel', 'placeholder', true], ['Tom Reyes', 'photo', false]], true, 'Fairway Fanatics'),
+    ],
+    sponsors: [
+      { ...baseSponsor, id: 'sponsor-a', name: 'Cedar Ridge Dental', type: 'Hole Sponsor', website: 'www.cedarridgedental.com', contactName: 'Anna Cole', contactEmail: 'anna@cedarridgedental.com' },
+      { ...baseSponsor, id: 'sponsor-b', name: 'Summit Insurance Group', type: 'Title Sponsor', website: 'www.summitinsurance.com', contactName: 'Ray Summit', contactEmail: 'ray@summitinsurance.com' },
+      { ...baseSponsor, id: 'sponsor-c', name: 'Lakeside Auto', type: 'Cart Sponsor', website: 'www.lakesideauto.com', contactName: 'Jo Lake', contactEmail: 'jo@lakesideauto.com' },
+    ],
+    orders: ['ord-1003', 'ord-1005', 'ord-1006'].map(orderById).map((order, i) =>
+      // The first order also includes a $100 donation.
+      i === 0 ? { ...order, donation: 100, amount: order.amount + 100 } : order
+    ),
+  },
 }

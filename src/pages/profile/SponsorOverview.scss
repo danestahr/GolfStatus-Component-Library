@@ -63,23 +63,22 @@
   line-height: 1.2;
 }
 
-.spo-overline {
-  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
-  text-transform: uppercase;
+.spo-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid $grey-100;
 }
 
-// Website: a grey bar with the link and a button that opens it.
-.spo-website {
+.spo-contact {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $large-pad;
-  padding: $large-pad;
-  background: #f3f3f3;
+  flex-direction: column;
+  gap: $medium-large-pad;
 }
 
 .spo-website-link {
-  font-weight: $bold-font-weight;
+  color: inherit;
   text-decoration: underline;
 }
 
@@ -97,14 +96,14 @@
   align-items: center;
   justify-content: space-between;
   gap: $x-large-pad;
-  padding: $x-large-pad;
-  border-radius: $medium-radius;
-  background: $white;
-  box-shadow: $first-layer-shadow;
+  padding: 36px $x-large-pad;
+  border-radius: 8px;
+  background: #f3f3f3;
 
+  // Narrow: image full width, holes in a three-column grid below.
   @media (max-width: 600px) {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
   }
 }
 
@@ -114,24 +113,49 @@
   gap: $medium-large-pad;
 }
 
-// Five to a row, the last row pushed to the right edge.
+.spo-app-image {
+  width: 224px;
+  max-width: 100%;
+  aspect-ratio: 4 / 1;
+  border: 1px solid $grey-100;
+  border-radius: 4px;
+  background: #888;
+
+  @media (max-width: 600px) {
+    width: 100%;
+  }
+}
+
+// Wide: five to a row, the last row pushed to the right edge.
 .spo-holes {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-content: center;
   gap: $medium-pad;
-  width: 292px;
+  width: 334px;
   max-width: 100%;
+
+  @media (max-width: 600px) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
 }
 
 .spo-hole {
   display: flex;
   align-items: center;
   justify-content: center;
+  box-sizing: border-box;
   width: 52px;
-  height: 52px;
-  border-radius: $medium-radius;
-  background: $grey-800;
-  color: $white;
+  padding: 16px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
   @include gs-font($small-font, $bold-font-weight, normal);
+  line-height: 1.4;
+
+  @media (max-width: 600px) {
+    width: auto;
+  }
 }

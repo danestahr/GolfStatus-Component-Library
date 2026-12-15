@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import AppSidePanel from '../../components/AppSidePanel.jsx'
 import FullListPage, { FullListRow, FullListRowText } from '../../components/full-list/FullListPage.jsx'
 import { TOURNAMENTS } from '../../data/mockTournaments'
+import { BANNER_PRESETS } from '../../data/bannerPresets'
 import eventHero from '../../assets/event-hero.png'
 import defaultImage from '../../assets/default-tournament-image.jpg'
 import ProfileShell from './ProfileShell.jsx'
-import TournamentDetailsV1 from './TournamentDetailsV1.jsx'
+import TournamentOrderDetails from './TournamentOrderDetails.jsx'
+import EditOrderForm from './EditOrderForm.jsx'
 import TournamentDetailsV2 from './TournamentDetailsV2.jsx'
 import TournamentTeamOverview from './TournamentTeamOverview.jsx'
 import EditTeamFields from './EditTeamFields.jsx'
@@ -20,16 +22,13 @@ import { registeredTeams } from '../../data/mockTeams.js'
 import { saveDetails, useTournamentDetails } from '../../data/profileTournamentStore'
 
 // /profile/tournaments — the tournaments the signed-in person plays in.
-// Tournament detail concepts, keyed by the last URL segment
-// (/profile/tournaments/:tournamentId/details-v1). Tapping a row opens that
-// tournament's `details` version (set below) — any tournament can still be
-// opened in any version by changing the URL. Add the next concept here as
-// details-v3.
-const DETAILS = { 'details-v1': TournamentDetailsV1, 'details-v2': TournamentDetailsV2 }
-const FALLBACK_DETAILS = 'details-v1'
+// Tournament details screen: V2 (the summary-sections layout). V1 was removed;
+// it's in git history if pieces are needed. URL: .../:tournamentId/details-v2
+const DETAILS = { 'details-v2': TournamentDetailsV2 }
+const FALLBACK_DETAILS = 'details-v2'
 
 // The panel is one AppSidePanel that swaps screens by URL, never stacking:
-//   .../:tournamentId/details-v1 | details-v2   tournament summary
+//   .../:tournamentId/details-v2                  tournament summary
 //   .../:tournamentId/team                      team overview
 //   .../:tournamentId/team/edit-team            edit team form
 //   .../:tournamentId/sponsor                   sponsor overview
@@ -41,13 +40,15 @@ const FALLBACK_DETAILS = 'details-v1'
 
 // The team's form responses come from the same mock team/order the Players &
 // Teams page (/teams) uses; profile players map onto its roster by position.
-const RESPONSES_TEAM = registeredTeams[0]
+const DEFAULT_RESPONSES_TEAM = registeredTeams[0]
 
 // The two tournaments this profile plays in, each with its own image.
 // Swap the images here when the real ones arrive.
 const PROFILE_TOURNAMENTS = [
-  { ...TOURNAMENTS[0], image: eventHero, details: 'details-v1' },
-  { ...TOURNAMENTS[1], image: defaultImage, details: 'details-v2' },
+  { ...TOURNAMENTS[0], image: eventHero, location: 'Pine Valley, NJ', banner: BANNER_PRESETS[0]?.src },
+  { ...TOURNAMENTS[1], image: defaultImage, location: 'Austin, TX', banner: BANNER_PRESETS[1]?.src },
+  // Several teams, sponsors and orders (see PROFILE_TOURNAMENT_DETAILS_BY_ID).
+  { ...TOURNAMENTS[3], image: eventHero, location: 'Scottsdale, AZ', banner: BANNER_PRESETS[2]?.src },
 ]
 
 export default function ProfileTournamentsPage() {
@@ -58,14 +59,36 @@ export default function ProfileTournamentsPage() {
   // panel's content doesn't blank out while it slides closed.
   const { tournamentId, screen: urlScreen, sub: urlSub } = useParams()
   const lastOpen = useRef(null)
+  // The panel body never unmounts, so each screen swap would otherwise keep
+  // the previous screen's scroll position; reset it to the top.
+  const panelBodyRef = useRef(null)
+  useEffect(() => {
+    if (panelBodyRef.current) panelBodyRef.current.scrollTop = 0
+  }, [tournamentId, urlScreen, urlSub])
   const lastRoute = useRef({})
   if (tournamentId) {
     lastOpen.current = PROFILE_TOURNAMENTS.find(t => t.id === tournamentId) ?? null
-    lastRoute.current = { screen: urlScreen, sub: urlSub }
+    const [routeScreen, routeEntity] = (urlScreen ?? '').split('~')
+    lastRoute.current = { screen: urlScreen ? routeScreen : urlScreen, entityId: routeEntity, sub: urlSub }
   }
   const open = lastOpen.current
-  const { screen, sub } = lastRoute.current
-  const details = useTournamentDetails(open?.id)
+  const { screen, sub, entityId } = lastRoute.current
+  const allDetails = useTournamentDetails(open?.id)
+  // A tournament can have several teams and sponsors; the team / sponsor
+  // screens (.../team~:teamId, .../sponsor~:sponsorId) work on the one in the
+  // URL. `details` is the tournament with that team's team / contact /
+  // players and that sponsor lifted to the top level, which is where the
+  // screens below read them.
+  const teamEntry = allDetails.teams.find(t => t.id === entityId) ?? allDetails.teams[0]
+  const sponsorEntry = allDetails.sponsors.find(sp => sp.id === entityId) ?? allDetails.sponsors[0]
+  const details = { ...allDetails, team: teamEntry.team, contact: teamEntry.contact, players: teamEntry.players, sponsor: sponsorEntry }
+  const teamBase = `/profile/tournaments/${open?.id}/team~${teamEntry.id}`
+  const sponsorBase = `/profile/tournaments/${open?.id}/sponsor~${sponsorEntry.id}`
+  // Writes back into the open team's / sponsor's own entry in the lists.
+  const saveTeamEntry = patch =>
+    saveDetails(open.id, { teams: allDetails.teams.map(t => (t.id === teamEntry.id ? { ...t, ...patch } : t)) })
+  const saveSponsorEntry = fields =>
+    saveDetails(open.id, { sponsors: allDetails.sponsors.map(sp => (sp.id === sponsorEntry.id ? { ...sp, ...fields } : sp)) })
 
   // Edit Team draft. Lives here, not in the form, so it survives hopping to
   // an edit-player screen and back; null means "not editing" (the form then
@@ -99,7 +122,39 @@ export default function ProfileTournamentsPage() {
             }
       )
     )
+  const RESPONSES_TEAM = registeredTeams.find(t => t.teamName === teamEntry.responsesTeamName) ?? DEFAULT_RESPONSES_TEAM
   const responsesOrder = responseOrders.find(o => o.id === RESPONSES_TEAM.orderId)
+
+  // Edit Order draft — same convention. Which order is open comes from the
+  // URL: .../order/:orderId, .../order/:orderId~edit, .../order/:orderId~responses.
+  const [orderDraft, setOrderDraft] = useState(null)
+  const [orderId, orderMode] = screen === 'order' && sub ? sub.split('~') : []
+  const orderRecord = details.orders.find(o => o.id === orderId)
+  const orderResponses = responseOrders.find(o => o.id === orderId)
+  // The saved order, with the answers as they stand in the open panel.
+  const fullOrder = orderRecord && { ...orderRecord, formResponses: orderResponses?.formResponses ?? orderRecord.formResponses }
+  const [buyerFirst, ...buyerRest] = (orderRecord?.buyerName ?? '').split(' ')
+  const savedOrderDraft = {
+    companyName: orderRecord?.companyName ?? '',
+    firstName: buyerFirst ?? '',
+    lastName: buyerRest.join(' '),
+    email: orderRecord?.email ?? '',
+    phone: orderRecord?.phone ?? '',
+    textUpdates: !!orderRecord?.textUpdates,
+  }
+  const oDraft = orderDraft ?? savedOrderDraft
+  const goOrder = () => {
+    setOrderDraft(null)
+    navigate(`${base}/order/${orderId}`)
+  }
+  const saveOrder = () => {
+    if (!oDraft.firstName.trim() || !oDraft.lastName.trim() || !oDraft.email.trim() || !oDraft.phone.trim()) return
+    const { firstName, lastName, ...fields } = oDraft
+    saveDetails(open.id, {
+      orders: details.orders.map(o => (o.id === orderId ? { ...o, ...fields, buyerName: `${firstName.trim()} ${lastName.trim()}` } : o)),
+    })
+    goOrder()
+  }
 
   // Edit Sponsor draft — the same convention again. The images only live in
   // the draft (a File can't be saved to the store), so they don't survive
@@ -119,14 +174,12 @@ export default function ProfileTournamentsPage() {
   const sDraft = sponsorDraft ?? savedSponsorDraft
   const goSponsor = () => {
     setSponsorDraft(null)
-    navigate(`${base}/sponsor`)
+    navigate(`${sponsorBase}`)
   }
   const saveSponsor = () => {
     if (!sDraft.name.trim() || !sDraft.contactName.trim() || !sDraft.contactEmail.trim()) return
     const { image, appImage, ...fields } = sDraft
-    saveDetails(open.id, {
-      sponsor: { ...details.sponsor, ...fields },
-    })
+    saveSponsorEntry(fields)
     goSponsor()
   }
 
@@ -150,7 +203,7 @@ export default function ProfileTournamentsPage() {
     : BLANK_PLAYER
   const pDraft = playerDraft ?? savedPlayerDraft
   const base = `/profile/tournaments/${open?.id}`
-  const Details = DETAILS[screen] ?? DETAILS[open?.details] ?? DETAILS[FALLBACK_DETAILS]
+  const Details = DETAILS[screen] ?? DETAILS[FALLBACK_DETAILS]
   const closePanel = () => {
     setTeamDraft(null)
     setPlayerDraft(null)
@@ -163,21 +216,21 @@ export default function ProfileTournamentsPage() {
   let panelBody = null
   let panelActions
   const saveTeam = () => {
-    saveDetails(open.id, {
+    saveTeamEntry({
       team: { ...details.team, name: draft.name },
       contact: { fullName: draft.fullName, email: draft.email, phone: draft.phone, textUpdates: draft.textUpdates },
       players: draft.players,
     })
     setTeamDraft(null)
-    navigate(`${base}/team`)
+    navigate(`${teamBase}`)
   }
   const cancelTeam = () => {
     setTeamDraft(null)
-    navigate(`${base}/team`)
+    navigate(`${teamBase}`)
   }
   const goTeam = () => {
     setPlayerDraft(null)
-    navigate(`${base}/team`)
+    navigate(`${teamBase}`)
   }
   const savePlayer = () => {
     const firstName = pDraft.firstName.trim()
@@ -192,27 +245,27 @@ export default function ProfileTournamentsPage() {
     }
     let players = isNewPlayer || !targetPlayer ? [...details.players, player] : details.players.map(p => (p.id === player.id ? player : p))
     if (player.mainContact) players = players.map(p => (p.id === player.id ? p : { ...p, mainContact: false }))
-    saveDetails(open.id, { players })
+    saveTeamEntry({ players })
     setTeamDraft(null)
     goTeam()
   }
   const removePlayer = () => {
-    saveDetails(open.id, { players: details.players.filter(p => p.id !== playerId) })
+    saveTeamEntry({ players: details.players.filter(p => p.id !== playerId) })
     setTeamDraft(null)
     goTeam()
   }
   if (open) {
     if (screen === 'team' && sub === 'edit-team') {
       panelTitle = 'Team Details'
-      panelBack = () => navigate(`${base}/team`)
+      panelBack = () => navigate(`${teamBase}`)
       panelBody = (
         <EditTeamFields
           draft={draft}
           onChange={patch => setTeamDraft({ ...draft, ...patch })}
-          onAddPlayer={() => navigate(`${base}/team/edit-player-new`)}
+          onAddPlayer={() => navigate(`${teamBase}/edit-player-new`)}
           onEditPlayer={player => {
             setPlayerDraft(null)
-            navigate(`${base}/team/edit-player-${player.id}`)
+            navigate(`${teamBase}/edit-player-${player.id}`)
           }}
         />
       )
@@ -222,7 +275,7 @@ export default function ProfileTournamentsPage() {
       ]
     } else if (screen === 'team' && sub === 'team-forms') {
       panelTitle = 'Form Responses'
-      panelBack = () => navigate(`${base}/team`)
+      panelBack = () => navigate(`${teamBase}`)
       panelBody = (
         <ProfileFormResponses
           order={responsesOrder}
@@ -233,7 +286,7 @@ export default function ProfileTournamentsPage() {
       )
     } else if (screen === 'team' && sub?.startsWith('player-forms-')) {
       panelTitle = 'Form Responses'
-      panelBack = () => navigate(`${base}/team`)
+      panelBack = () => navigate(`${teamBase}`)
       const formsPlayerId = sub.slice('player-forms-'.length)
       const formsPlayerIndex = Math.max(0, details.players.findIndex(p => p.id === formsPlayerId))
       panelBody = (
@@ -246,11 +299,11 @@ export default function ProfileTournamentsPage() {
       )
     } else if (screen === 'team' && sub?.startsWith('remove-player-')) {
       panelTitle = 'Remove Player'
-      panelBack = () => navigate(`${base}/team/edit-player-${playerId}`)
+      panelBack = () => navigate(`${teamBase}/edit-player-${playerId}`)
       panelBody = <RemovePlayerConfirm player={targetPlayer} />
       panelActions = [
         { name: 'Remove', type: 'red', action: removePlayer },
-        { name: 'Cancel', type: 'light-grey', action: () => navigate(`${base}/team/edit-player-${playerId}`) },
+        { name: 'Cancel', type: 'light-grey', action: () => navigate(`${teamBase}/edit-player-${playerId}`) },
       ]
     } else if (screen === 'team' && sub?.startsWith('edit-player-')) {
       panelTitle = 'Player Details'
@@ -259,7 +312,7 @@ export default function ProfileTournamentsPage() {
       panelActions = [
         { name: 'Save', type: 'black', action: savePlayer },
         { name: 'Cancel', type: 'light-grey', action: goTeam },
-        ...(isNewPlayer ? [] : [{ name: 'Remove Player', type: 'transparent red', action: () => navigate(`${base}/team/remove-player-${playerId}`) }]),
+        ...(isNewPlayer ? [] : [{ name: 'Remove Player', type: 'transparent red', action: () => navigate(`${teamBase}/remove-player-${playerId}`) }]),
       ]
     } else if (screen === 'sponsor' && sub === 'edit-sponsor') {
       panelTitle = 'Sponsor Details'
@@ -271,35 +324,60 @@ export default function ProfileTournamentsPage() {
       ]
     } else if (screen === 'sponsor') {
       panelTitle = 'Sponsor Overview'
-      panelBack = () => navigate(`${base}/${open.details}`)
+      panelBack = () => navigate(`${base}/details-v2`)
       panelBody = <SponsorOverview details={details} onEditSponsor={() => {
           setSponsorDraft(null)
-          navigate(`${base}/sponsor/edit-sponsor`)
+          navigate(`${sponsorBase}/edit-sponsor`)
         }} />
+    } else if (screen === 'order' && orderMode === 'edit') {
+      panelTitle = 'Edit Order'
+      panelBack = goOrder
+      panelBody = <EditOrderForm draft={oDraft} onChange={patch => setOrderDraft({ ...oDraft, ...patch })} />
+      panelActions = [
+        { name: 'Save', type: 'black', action: saveOrder },
+        { name: 'Cancel', type: 'light-grey', action: goOrder },
+      ]
+    } else if (screen === 'order' && orderMode === 'responses') {
+      panelTitle = 'Edit Form Responses'
+      panelBack = goOrder
+      panelBody = <ProfileFormResponses all order={fullOrder} onSaveAnswer={saveResponseAnswer} />
+    } else if (screen === 'order') {
+      panelTitle = 'Order Details'
+      panelBack = () => navigate(`${base}/details-v2`)
+      panelBody = (
+        <TournamentOrderDetails
+          order={fullOrder}
+          onEdit={() => {
+            setOrderDraft(null)
+            navigate(`${base}/order/${orderId}~edit`)
+          }}
+          onEditResponses={() => navigate(`${base}/order/${orderId}~responses`)}
+        />
+      )
     } else if (screen === 'team') {
       panelTitle = 'Team Overview'
-      panelBack = () => navigate(`${base}/${open.details}`)
+      panelBack = () => navigate(`${base}/details-v2`)
       panelBody = (
         <TournamentTeamOverview
           details={details}
           onEditTeam={() => {
             setTeamDraft(null)
-            navigate(`${base}/team/edit-team`)
+            navigate(`${teamBase}/edit-team`)
           }}
-          onTeamForms={() => navigate(`${base}/team/team-forms`)}
-          onPlayerForms={player => navigate(`${base}/team/player-forms-${player.id}`)}
+          onTeamForms={() => navigate(`${teamBase}/team-forms`)}
+          onPlayerForms={player => navigate(`${teamBase}/player-forms-${player.id}`)}
           onEditPlayer={player => {
             setPlayerDraft(null)
-            navigate(`${base}/team/edit-player-${player.id}`)
+            navigate(`${teamBase}/edit-player-${player.id}`)
           }}
           onAddPlayer={() => {
             setPlayerDraft(null)
-            navigate(`${base}/team/edit-player-new`)
+            navigate(`${teamBase}/edit-player-new`)
           }}
         />
       )
     } else {
-      panelBody = <Details tournament={open} details={details} onOpenTeam={() => navigate(`${base}/team`)} onOpenSponsor={() => navigate(`${base}/sponsor`)} />
+      panelBody = <Details tournament={open} details={allDetails} onOpenTeam={team => navigate(`/profile/tournaments/${open.id}/team~${team.id}`)} onOpenSponsor={sponsor => navigate(`/profile/tournaments/${open.id}/sponsor~${sponsor.id}`)} onOpenOrder={order => navigate(`${base}/order/${order.id}`)} />
     }
   }
   const query = search.trim().toLowerCase()
@@ -318,7 +396,7 @@ export default function ProfileTournamentsPage() {
         {visible.map(t => (
           <FullListRow
             key={t.id}
-            onClick={() => navigate(`/profile/tournaments/${t.id}/${t.details}`)}
+            onClick={() => navigate(`/profile/tournaments/${t.id}/details-v2`)}
             image={<img src={t.image} alt="" />}
             info={
               <>
@@ -329,7 +407,7 @@ export default function ProfileTournamentsPage() {
           />
         ))}
       </FullListPage>
-      <AppSidePanel isOpen={!!tournamentId && !!open} onClose={closePanel} onBack={panelBack} title={panelTitle} actions={panelActions} actionsKey={`${screen}/${sub}`}>
+      <AppSidePanel isOpen={!!tournamentId && !!open} onClose={closePanel} onBack={panelBack} title={panelTitle} actions={panelActions} actionsKey={`${screen}/${sub}`} bodyRef={panelBodyRef}>
         {panelBody}
       </AppSidePanel>
     </ProfileShell>

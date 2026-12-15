@@ -1,0 +1,186 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.tod {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+    @include gs-font($medium-font, $bold-font-weight, normal);
+    line-height: 1.2;
+  }
+}
+
+.tod-bold {
+  font-weight: $bold-font-weight;
+}
+
+.tod-muted {
+  opacity: $medium-opacity;
+}
+
+.tod-section {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid $grey-100;
+}
+
+.tod-summary {
+  gap: 36px;
+}
+
+.tod-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 36px;
+}
+
+.tod-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tod-amount {
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.tod-actions {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+  flex-shrink: 0;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .button-title {
+      display: none;
+    }
+  }
+}
+
+.tod-divider {
+  width: 100%;
+  height: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+// ── Form responses ──
+
+.tod-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x-large-pad;
+}
+
+.tod-view-responses {
+  @media (max-width: 600px) {
+    .button-title {
+      display: none;
+    }
+  }
+}
+
+.tod-forms {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: 36px $x-large-pad;
+  border-radius: 8px;
+  background: #f3f3f3;
+}
+
+.tod-form {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+}
+
+.tod-form-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: $grey-300;
+
+  &.is-complete {
+    color: $cyan-700;
+  }
+}
+
+.tod-form-divider {
+  align-self: stretch;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+// ── Line items ──
+
+// Separate grey tiles: packages (a row each, divided), donation, fee, total.
+.tod-tiles {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+}
+
+.tod-tile {
+  display: flex;
+  flex-direction: column;
+  padding: $x-large-pad;
+  border-radius: 8px;
+  background: #f3f3f3;
+}
+
+.tod-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $large-pad;
+  padding: $large-pad 0;
+  font-weight: $bold-font-weight;
+
+  & + & {
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+  }
+
+  // A tile's first and last rows sit on the tile's own padding.
+  &:first-child {
+    padding-top: 0;
+  }
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+}
+
+.tod-line-value {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+
+  // The quantity note stays regular.
+  .tod-muted {
+    font-weight: $regular-font-weight;
+  }
+}
+
+.tod-total-label {
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.tod-total .tod-muted {
+  font-weight: $regular-font-weight;
+}

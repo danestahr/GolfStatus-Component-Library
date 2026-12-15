@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { PROFILE_TOURNAMENT_DETAILS } from './mockProfileTournamentDetails'
+import { PROFILE_TOURNAMENT_DETAILS, PROFILE_TOURNAMENT_DETAILS_BY_ID } from './mockProfileTournamentDetails'
 
 // The profile's saved tournament details, per tournament id. In memory and
 // mirrored to localStorage so edits (Edit Team, ...) survive a refresh.
@@ -24,15 +24,25 @@ const emit = () => {
   listeners.forEach(l => l())
 }
 
+const defaultPlayer = id => PROFILE_TOURNAMENT_DETAILS.players.find(d => d.id === id)
+
+// Players saved before pictures / the app flag existed pick up their defaults by id.
+const withPlayerDefaults = players =>
+  players.map(p => ({
+    ...p,
+    avatar: p.avatar ?? defaultPlayer(p.id)?.avatar,
+    appDownloaded: p.appDownloaded ?? defaultPlayer(p.id)?.appDownloaded ?? false,
+  }))
+
 export function getDetails(id) {
   if (!snapshots[id]) {
-    const merged = { ...PROFILE_TOURNAMENT_DETAILS, ...saved[id] }
-    // Players saved before pictures existed pick up their default one by id.
-    merged.players = merged.players.map(p => ({
-      ...p,
-      avatar: p.avatar ?? PROFILE_TOURNAMENT_DETAILS.players.find(d => d.id === p.id)?.avatar,
-    }))
-    snapshots[id] = merged
+    const merged = { ...PROFILE_TOURNAMENT_DETAILS, ...PROFILE_TOURNAMENT_DETAILS_BY_ID[id], ...saved[id] }
+    // A tournament can have several teams and sponsors. One with a single
+    // team / sponsor keeps them as the top-level team / contact / players /
+    // sponsor, which is lifted into the lists here.
+    const teams = merged.teams ?? [{ id: 'team-1', team: merged.team, contact: merged.contact, players: merged.players }]
+    const sponsors = merged.sponsors ?? [{ id: 'sponsor-1', ...merged.sponsor }]
+    snapshots[id] = { ...merged, teams: teams.map(t => ({ ...t, players: withPlayerDefaults(t.players) })), sponsors }
   }
   return snapshots[id]
 }

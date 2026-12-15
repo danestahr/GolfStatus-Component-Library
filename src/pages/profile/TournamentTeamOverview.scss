@@ -32,6 +32,10 @@
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+.tto-hero .team-card-name {
+  font-size: $large-font;
+}
+
 .tto-hero-top {
   display: flex;
   align-items: center;
@@ -197,18 +201,6 @@
   @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
   text-transform: uppercase;
   opacity: $medium-opacity;
-}
-
-// Team code: the code and a copy button in a grey bar under the hero chips.
-.tto-code {
-  width: 100%;
-  box-sizing: border-box;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $large-pad;
-  padding: $large-pad;
-  background: #f3f3f3;
 }
 
 // Round: tile with the round's details and its Scorecard / Hole Assignments buttons.

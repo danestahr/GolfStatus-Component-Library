@@ -1,4 +1,4 @@
-import { faPen, faUpRightFromSquare } from '@fortawesome/free-solid-svg-icons'
+import { faPen } from '@fortawesome/free-solid-svg-icons'
 import GSButton from '../../gs-lib/components/gs-button'
 import './SponsorOverview.scss'
 
@@ -22,12 +22,14 @@ export default function SponsorOverview({ details, onEditSponsor }) {
           </div>
           <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditSponsor} />
         </div>
-        <div className="spo-website">
+        <hr className="spo-divider" />
+        <div className="spo-contact">
           <div>
-            <div className="spo-overline">Sponsor Website</div>
-            <div className="spo-website-link">{sponsor.website}</div>
+            <div className="spo-bold">{sponsor.contactName}</div>
+            <div className="spo-muted">{sponsor.contactEmail}</div>
+            <div className="spo-muted">{sponsor.contactPhone}</div>
           </div>
-          <GSButton buttonIcon={faUpRightFromSquare} type="light-grey icon" isFocusable onClick={openWebsite} />
+          <a className="spo-muted spo-website-link" href="#" onClick={e => { e.preventDefault(); openWebsite() }}>{sponsor.website}</a>
         </div>
         <p className="spo-muted">{sponsor.message}</p>
       </div>
@@ -37,11 +39,13 @@ export default function SponsorOverview({ details, onEditSponsor }) {
         {sponsor.holes.map(round => (
           <div key={round.round} className="spo-tile">
             <div className="spo-tile-info">
-              <div className="spo-bold">{round.round}</div>
               <div>
+                <div className="spo-bold">{round.round}</div>
                 <div className="spo-muted">{round.dates}</div>
                 <div className="spo-muted">{round.course}</div>
               </div>
+              {/* The In-App Sponsor Image (4:1) shown on this round's holes in the app. */}
+              <div className="spo-app-image" />
             </div>
             <div className="spo-holes">
               {round.numbers.map(n => <span key={n} className="spo-hole">{n}</span>)}
