@@ -39,3 +39,12 @@
     text-decoration: underline;
   }
 }
+
+// Expired-link notice: the grey empty-list box.
+.qs-ack-notice {
+  padding: $large-layout-pad $x-large-pad;
+  background: $grey-100;
+  border-radius: $medium-large-border-radius;
+  text-align: center;
+  color: $grey-800;
+}

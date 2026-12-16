@@ -4,6 +4,7 @@
 // Two scenarios, each with its own URL so either can be opened directly:
 //   /tournaments/quick-start/ready      everything known (course and date filled in)
 //   /tournaments/quick-start/not-ready  course and date unknown, so those inputs start empty
+//   /tournaments/quick-start/expired    the link has expired: nothing to start, just a notice
 // /tournaments/quick-start alone opens the ready one.
 export const QUICK_START_PROSPECTS = {
   ready: {
@@ -25,6 +26,18 @@ export const QUICK_START_PROSPECTS = {
     course_name: '',
     tournament_date: '',
     planning_status: 'not ready',
+  },
+  // `link_status` ('expired') swaps the recap on the first screen for a notice.
+  expired: {
+    first_name: 'Patrick',
+    last_name: 'Miller',
+    organization: 'Jerry Miller Foundation',
+    email_address: 'patrick.miller+cat7@example.com',
+    phone_number: '123-555-0101',
+    course_name: 'Pine Valley',
+    tournament_date: '2026-11-05',
+    planning_status: 'ready',
+    link_status: 'expired',
   },
 }
 

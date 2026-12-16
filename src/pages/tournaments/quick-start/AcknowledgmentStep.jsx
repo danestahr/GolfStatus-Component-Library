@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSFormSection from '../../../gs-lib/components/gs-form-section'
 import ConfirmationCard from '../../../components/confirmation/ConfirmationCard.jsx'
 import InfoCallout from '../../../components/callout/InfoCallout.jsx'
+import GSEmptyList from '../../../gs-lib/components/gs-empty-list'
 import GSToggle from '../../../gs-lib/components/gs-toggle'
 import { formatDate } from './format.js'
 import './AcknowledgmentStep.scss'
@@ -14,7 +15,8 @@ const PRIVACY_URL = 'https://golfstatus.com/golfstatus-privacy-policy'
 // and gates the flow behind accepting the Terms of Service / Privacy Policy.
 // The footer actions (Get Started / Cancel) live in QuickStartPanel.
 export default function AcknowledgmentStep({ quickStart, accepted, onAcceptedChange }) {
-  const { first_name, organization, tournament_name, tournament_date, course_name, facility } = quickStart
+  const { first_name, organization, tournament_name, tournament_date, course_name, facility, link_status } = quickStart
+  const expired = link_status === 'expired'
 
   return (
     <>
@@ -27,18 +29,24 @@ export default function AcknowledgmentStep({ quickStart, accepted, onAcceptedCha
         gap="xx-large"
         extras={
           <>
-            <ConfirmationCard
+            {expired && (
+              <div className="qs-ack-notice"><GSEmptyList
+                title="Link Expired – Let’s Start Fresh"
+                detail="Tap “Get Started” to create a tournament in minutes"
+              /></div>
+            )}
+            {!link_status && <ConfirmationCard
               intro={`${first_name}, here’s what we’ve gathered so far:`}
               // The date and course lines only show for what we actually know.
               groups={[
                 { title: tournament_name, lines: [organization] },
                 { lines: [tournament_date && formatDate(tournament_date), facility?.name ?? course_name].filter(Boolean) },
               ].filter(group => group.title || group.lines.length)}
-            />
+            />}
 
-            <InfoCallout icon={faUserPen} title="What if things change?">
+            {!expired && <InfoCallout icon={faUserPen} title="What if things change?">
               No problem – You can edit this anytime, and you’ll soon have full access to the tournament management software for even more flexibility.
-            </InfoCallout>
+            </InfoCallout>}
 
             <div className="qs-ack-terms">
               <p>
