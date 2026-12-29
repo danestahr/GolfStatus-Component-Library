@@ -1,3 +1,4 @@
+import { sponsorLogoFor } from '../../data/sponsorImages'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSButton from '../../gs-lib/components/gs-button'
 import { STATUS_TYPE } from '../orders/orderUtils'
@@ -22,6 +23,7 @@ const STATUS_META = {
 // pointerdown upward, same split as AddQuestionFields' DropdownOptionRow.
 export default function SponsorRow({ sponsor, showGrabber, isDragging, offsetY, onGrabberPointerDown, onRowRef, onClick }) {
   const status = STATUS_META[sponsor.status]
+  const logo = sponsorLogoFor(sponsor.sponsorName ?? sponsor.name ?? sponsor.id)
 
   const style = {
     transform: offsetY ? `translateY(${offsetY}px)` : undefined,
@@ -38,7 +40,9 @@ export default function SponsorRow({ sponsor, showGrabber, isDragging, offsetY, 
       onClick={onClick}
       onKeyDown={e => (e.key === 'Enter' || e.key === ' ') && onClick()}
     >
-      <div className="spn-row-thumb" />
+      <div className="spn-row-thumb">
+        {logo && <img src={logo} alt="" />}
+      </div>
 
       <div className="spn-row-details">
         <SponsorDetails sponsor={sponsor} />

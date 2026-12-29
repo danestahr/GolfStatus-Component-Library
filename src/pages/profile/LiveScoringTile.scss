@@ -1,0 +1,44 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.live-scoring-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x-large-pad;
+  padding: $x-large-pad;
+  border-radius: 16px;
+  background: $cyan-700;
+  color: $white;
+}
+
+.live-scoring-label {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  line-height: 1.2;
+  text-transform: uppercase;
+  opacity: $medium-opacity;
+}
+
+.live-scoring-value {
+  font-size: 16px;
+  font-weight: $bold-font-weight;
+}
+
+.live-scoring-actions {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+.live-scoring-share--mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .live-scoring-share--desktop {
+    display: none;
+  }
+
+  .live-scoring-share--mobile {
+    display: block;
+  }
+}

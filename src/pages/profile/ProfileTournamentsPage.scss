@@ -1,0 +1,12 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+// Role icons at the end of a tournament list row: user-circle (playing) and
+// cog (managing). A tournament can have both.
+.pt-roles {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: $medium-large-pad;
+  color: $grey-800;
+  font-size: $medium-font;
+}

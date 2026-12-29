@@ -21,6 +21,7 @@
 }
 
 .tdv2-title {
+  margin: 0;
   @include gs-font($medium-font, $bold-font-weight, normal);
   line-height: 1.2;
 }
@@ -70,7 +71,19 @@
   }
 }
 
-// Event Site button under the facility; full width on mobile.
+// Event Site (and Manage Tournament) buttons under the facility.
+.tdv2-hero-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $medium-pad;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}
+
+// Each button is full width on mobile.
 .tdv2-site-button {
   @media (max-width: 600px) {
     align-self: stretch;
@@ -115,9 +128,9 @@
 }
 
 .tdv2-hero-name {
+  margin: 0 0 $medium-pad;
   @include gs-font($x-large-font, $bold-font-weight, normal);
   line-height: 1;
-  margin-bottom: $medium-pad;
 }
 
 // ── Summary sections ──
@@ -214,12 +227,13 @@
 }
 
 .tdv2-sponsor-image {
+  overflow: hidden;
   width: 168px;
   height: 84px;
   max-width: 100%;
   border: 1px solid $grey-100;
   border-radius: 4px;
-  background: #888;
+  background: $cyan-700;
 }
 
 .tdv2-team-tags {
@@ -245,4 +259,11 @@
     background: $grey-200;
     color: $grey-800;
   }
+}
+
+.tdv2-sponsor-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

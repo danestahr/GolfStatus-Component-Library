@@ -24,6 +24,9 @@ import { defaultTypography } from "../helpers/Theme";
 
 export default class GSActionBar extends Component {
   renderAction(action) {
+    if (action.customView) {
+      return action.customView;
+    }
     if (action.actionType === "toggle") {
       return <GSToggle {...action?.pageActionProps} />;
     } else {

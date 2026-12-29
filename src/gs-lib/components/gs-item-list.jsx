@@ -436,6 +436,12 @@ export default class GSItemList extends Component {
       style = { width: `calc(100% / ${this.props.columns})` };
     }
 
+    // Grid placement set by an item (the scorecard's full-width label rows
+    // and per-hole columns).
+    if (item?.style?.gridColumn) {
+      style = { ...style, gridColumn: item.style.gridColumn };
+    }
+
     if (item?.listItemStyle) {
       style = { ...style, ...item.listItemStyle };
     }

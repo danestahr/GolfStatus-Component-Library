@@ -18,7 +18,7 @@ export const PROFILE_NAV_ITEMS = [
   { id: 'tournaments', label: 'Tournaments', to: '/tournaments' },
   { id: 'scorecards', label: 'Scorecards' },
   { id: 'check-ins', label: 'Check Ins' },
-  { id: 'settings', label: 'Settings & Preferences' },
+  { id: 'settings', label: 'Settings & Preferences', href: '/account-settings' },
 ]
 
 // Shell for every page in the profile area: black left rail (a drawer under
@@ -29,9 +29,11 @@ export default function ProfileShell({ activeId, userName = 'First Last', childr
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
 
-  const go = to => {
+  // `href` is an absolute path outside PROFILE_BASE (e.g. /account-settings).
+  const go = item => {
     setMenuOpen(false)
-    if (to != null) navigate(`${PROFILE_BASE}${to}`)
+    if (item.href) navigate(item.href)
+    else if (item.to != null) navigate(`${PROFILE_BASE}${item.to}`)
   }
 
   return (
@@ -51,14 +53,14 @@ export default function ProfileShell({ activeId, userName = 'First Last', childr
               key={item.id}
               type="button"
               className={`pf-item${item.id === activeId ? ' pf-item--active' : ''}`}
-              onClick={() => go(item.to)}
+              onClick={() => go(item)}
             >
               <span>{item.label}</span>
             </button>
           ))}
         </div>
 
-        <button type="button" className="pf-signout" onClick={() => navigate('/')}>
+        <button type="button" className="pf-signout" onClick={() => navigate('/sign-in')}>
           <img src={avatar} alt="" />
           <span>Sign Out</span>
         </button>

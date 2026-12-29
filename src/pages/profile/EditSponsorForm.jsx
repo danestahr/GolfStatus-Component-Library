@@ -21,7 +21,7 @@ const textField = (label, key, draft, onChange, extra = {}) => ({
 export default function EditSponsorForm({ draft, onChange }) {
   return (
     <div>
-      <GSActionBar type="form-header H3" header="Edit Sponsor" />
+      <GSActionBar type="form-header H2" header="Edit Sponsor" />
 
       <GSFormSection
         title="Sponsor Information"

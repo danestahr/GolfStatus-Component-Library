@@ -5,8 +5,15 @@ import { faArrowCircleUp, faExternalLinkSquare } from '@fortawesome/free-solid-s
 import GSButton from '../../gs-lib/components/gs-button'
 import EventSiteSlideOut from './EventSiteSlideOut.jsx'
 import EventSiteTextUpdatesField from './EventSiteTextUpdatesField.jsx'
+import { sponsorImages } from '../../data/sponsorImages'
 
 const EMPTY = { name: '', website: '', message: '', image: '', appImage: '', contactName: '', contactEmail: '', contactPhone: '', contactTextUpdates: false }
+
+// Prefilled with a sample sponsor (name, website, both images) until images exist.
+const sponsorPrefill = () => {
+  const { name, website, image, appImage } = sponsorImages(0)
+  return { name: name ?? '', website: website ?? '', image: image ?? '', appImage: appImage ?? '' }
+}
 
 // "Sponsor Details" slide-out (Figma "Registration - Donations - Cart -
 // Checkout"), opened from a Sponsorship package's form row in the cart.
@@ -17,7 +24,7 @@ export default function EventSiteSponsorSlideOut({ isOpen, onClose, initial, con
 
   useEffect(() => {
     if (isOpen) {
-      setValues(initial ?? { ...EMPTY, contactName: contact ? `${contact.firstName} ${contact.lastName}`.trim() : '', contactEmail: contact?.email ?? '', contactPhone: contact?.phone ?? '', contactTextUpdates: !!contact?.textUpdates })
+      setValues(initial ?? { ...EMPTY, ...sponsorPrefill(), contactName: contact ? `${contact.firstName} ${contact.lastName}`.trim() : '', contactEmail: contact?.email ?? '', contactPhone: contact?.phone ?? '', contactTextUpdates: !!contact?.textUpdates })
       setSubmitted(false)
     }
   }, [isOpen])

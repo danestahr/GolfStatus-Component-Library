@@ -18,7 +18,7 @@ const textField = (label, key, draft, onChange, extra = {}) => ({
 export default function EditOrderForm({ draft, onChange }) {
   return (
     <div>
-      <GSActionBar type="form-header H3" header="Edit Order" />
+      <GSActionBar type="form-header H2" header="Edit Order" />
 
       <GSFormSection
         title="Contact Details"

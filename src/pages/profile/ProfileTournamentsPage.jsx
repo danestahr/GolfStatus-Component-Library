@@ -6,10 +6,14 @@ import { TOURNAMENTS } from '../../data/mockTournaments'
 import { BANNER_PRESETS } from '../../data/bannerPresets'
 import eventHero from '../../assets/event-hero.png'
 import defaultImage from '../../assets/default-tournament-image.jpg'
+import { faCircleUser, faCog, faExternalLinkSquareAlt } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import ProfileShell from './ProfileShell.jsx'
 import TournamentOrderDetails from './TournamentOrderDetails.jsx'
 import EditOrderForm from './EditOrderForm.jsx'
 import TournamentDetailsV2 from './TournamentDetailsV2.jsx'
+import RoundScorecard from './RoundScorecard.jsx'
+import { roundScores } from '../../data/roundScores.js'
 import TournamentTeamOverview from './TournamentTeamOverview.jsx'
 import EditTeamFields from './EditTeamFields.jsx'
 import EditPlayerForm from './EditPlayerForm.jsx'
@@ -19,6 +23,7 @@ import SponsorOverview from './SponsorOverview.jsx'
 import EditSponsorForm from './EditSponsorForm.jsx'
 import { orders as mockOrders } from '../../data/mockOrders.js'
 import { registeredTeams } from '../../data/mockTeams.js'
+import './ProfileTournamentsPage.scss'
 import { saveDetails, useTournamentDetails } from '../../data/profileTournamentStore'
 
 // /profile/tournaments — the tournaments the signed-in person plays in.
@@ -33,8 +38,10 @@ const FALLBACK_DETAILS = 'details-v2'
 //   .../:tournamentId/team/edit-team            edit team form
 //   .../:tournamentId/sponsor                   sponsor overview
 //   .../:tournamentId/sponsor/edit-sponsor      edit sponsor form
+//   .../:tournamentId/sponsor/sponsor-forms     sponsor form responses
 //   .../:tournamentId/team/edit-player-:id      edit player form (-new adds one)
 //   .../:tournamentId/team/remove-player-:id    remove player confirmation
+//   .../:tournamentId/team/scorecard-:id         a round's scorecard (Save / Cancel)
 //   .../:tournamentId/team/team-forms           team forms
 //   .../:tournamentId/team/player-forms-:id     player forms
 
@@ -42,14 +49,78 @@ const FALLBACK_DETAILS = 'details-v2'
 // Teams page (/teams) uses; profile players map onto its roster by position.
 const DEFAULT_RESPONSES_TEAM = registeredTeams[0]
 
-// The two tournaments this profile plays in, each with its own image.
-// Swap the images here when the real ones arrive.
+// The tournaments this profile is part of, each with its own image. `roles`
+// says how: 'playing' (registered to play, user-circle icon) and/or 'managing'
+// (manages the event, cog icon). Swap the images here when the real ones arrive.
+const NO_TEAM = {
+  id: 'none',
+  team: { name: '', adjustment: '', code: '', contactNames: '', checkedIn: false },
+  contact: { fullName: '', email: '', phone: '', textUpdates: false },
+  players: [],
+}
+
 const PROFILE_TOURNAMENTS = [
-  { ...TOURNAMENTS[0], image: eventHero, location: 'Pine Valley, NJ', banner: BANNER_PRESETS[0]?.src },
-  { ...TOURNAMENTS[1], image: defaultImage, location: 'Austin, TX', banner: BANNER_PRESETS[1]?.src },
+  { ...TOURNAMENTS[0], roles: ['playing'], image: eventHero, location: 'Pine Valley, NJ', banner: BANNER_PRESETS[0]?.src },
+  { ...TOURNAMENTS[1], roles: ['playing'], image: defaultImage, location: 'Austin, TX', banner: BANNER_PRESETS[1]?.src },
   // Several teams, sponsors and orders (see PROFILE_TOURNAMENT_DETAILS_BY_ID).
-  { ...TOURNAMENTS[3], image: eventHero, location: 'Scottsdale, AZ', banner: BANNER_PRESETS[2]?.src },
+  { ...TOURNAMENTS[3], roles: ['playing'], image: eventHero, location: 'Scottsdale, AZ', banner: BANNER_PRESETS[2]?.src },
+  // The only event with a Pro on a team (see 'pro-am' in mockProfileTournamentDetails.js).
+  { id: 'pro-am', startISO: '2026-09-19', name: 'Pro-Am Championship', organization: 'Pine Valley Golf Club', dates: 'Sep 19, 2026', course: 'Pine Valley', status: 'completed', rounds: 2, teams: 30, hasBanner: true, roles: ['playing'], image: eventHero, location: 'Pine Valley, NJ', banner: BANNER_PRESETS[0]?.src },
+  // One event per role scenario, on real tournaments so "Manage Tournament"
+  // can open their overview (/tournaments/:id): managing only (Charity Classic)
+  // and playing + managing (Fall Fore Kids).
+  { ...TOURNAMENTS[2], roles: ['managing'], image: defaultImage, location: 'Dallas, TX', banner: BANNER_PRESETS[1]?.src },
+  { ...TOURNAMENTS[4], roles: ['playing', 'managing'], image: eventHero, location: 'Austin, TX', banner: BANNER_PRESETS[2]?.src },
+  // Roster sizes: one team of 1 … 6 players each (see 'ppt-N' in mockProfileTournamentDetails.js).
+  ...[1, 2, 3, 4, 5, 6].map((n, i) => ({
+    id: `ppt-${n}`,
+    startISO: `2027-0${n}-10`,
+    name: `${n} Player${n > 1 ? 's' : ''} Per Team`,
+    organization: 'Roster Test League',
+    dates: `Jan ${n + 9}, 2027`,
+    course: 'Pine Valley',
+    status: 'active',
+    rounds: 2,
+    teams: 12,
+    hasBanner: true,
+    roles: ['playing'],
+    image: i % 2 ? defaultImage : eventHero,
+    location: 'Pine Valley, NJ',
+    banner: BANNER_PRESETS[i % 3]?.src,
+  })),
+  // Test fixtures: every empty state, every error state, and long text.
+  { id: 'empty-states', startISO: '2027-02-01', name: 'All Empty States', organization: 'Test Fixtures', dates: 'Feb 1, 2027', course: 'Pine Valley', status: 'draft', rounds: 0, teams: 0, hasBanner: false, roles: ['playing'], image: defaultImage, location: 'Nowhere, NJ' },
+  { id: 'error-states', startISO: '2027-02-08', name: 'All Error States', organization: 'Test Fixtures', dates: 'Feb 8, 2027', course: 'Pine Valley', status: 'active', rounds: 2, teams: 1, hasBanner: false, roles: ['playing'], image: defaultImage, location: 'Nowhere, NJ' },
+  // Which of team / sponsor / order a person has: only the sections they have show.
+  ...[
+    ['team-order', 'Team + Order', 'Jul 6, 2027'],
+    ['team-sponsor', 'Team + Sponsor', 'Jul 13, 2027'],
+    ['sponsor-order', 'Sponsor + Order', 'Jul 13, 2027'],
+    ['order-only', 'Order Only (Mulligans)', 'Jul 20, 2027'],
+    ['team-only', 'Team Only (4 Players)', 'Jul 27, 2027'],
+    ['sponsor-only', 'Sponsor Only', 'Aug 3, 2027'],
+  ].map(([id, name, dates], i) => ({
+    id,
+    startISO: `2027-07-${String(6 + i * 3).padStart(2, '0')}`,
+    name,
+    organization: 'Test Fixtures',
+    dates,
+    course: 'Pine Valley',
+    status: 'active',
+    rounds: 2,
+    teams: 12,
+    hasBanner: true,
+    roles: ['playing'],
+    image: i % 2 ? defaultImage : eventHero,
+    location: 'Pine Valley, NJ',
+    banner: BANNER_PRESETS[i % 3]?.src,
+  })),
+  { id: 'long-names', startISO: '2027-02-15', name: 'The Annual Greater Metropolitan Golfers Association Charity Invitational Championship', organization: 'The Greater Metropolitan Golfers Association Foundation', dates: 'Feb 15, 2027 - Feb 17, 2027', course: 'Pine Valley', status: 'active', rounds: 2, teams: 1, hasBanner: true, roles: ['playing'], image: eventHero, location: 'Pine Valley, NJ', banner: BANNER_PRESETS[1]?.src },
 ]
+
+// Managing-only: no team / sponsor / order of their own, so the row opens the
+// tournament overview directly instead of the profile summary.
+const isManagingOnly = t => t.roles.includes('managing') && !t.roles.includes('playing')
 
 export default function ProfileTournamentsPage() {
   const [search, setSearch] = useState('')
@@ -79,11 +150,16 @@ export default function ProfileTournamentsPage() {
   // URL. `details` is the tournament with that team's team / contact /
   // players and that sponsor lifted to the top level, which is where the
   // screens below read them.
-  const teamEntry = allDetails.teams.find(t => t.id === entityId) ?? allDetails.teams[0]
+  // A tournament may have no team at all (sponsor / order only): a blank
+  // stand-in keeps the team screens' reads safe — nothing links to them.
+  const teamEntry = allDetails.teams.find(t => t.id === entityId) ?? allDetails.teams[0] ?? NO_TEAM
   const sponsorEntry = allDetails.sponsors.find(sp => sp.id === entityId) ?? allDetails.sponsors[0]
-  const details = { ...allDetails, team: teamEntry.team, contact: teamEntry.contact, players: teamEntry.players, sponsor: sponsorEntry }
+  // Only the rounds this team plays (all of them unless the team lists
+  // roundIds) and has a hole for — a round is assigned or it isn't.
+  const teamRounds = (allDetails.rounds ?? []).filter(r => r.hole && (!teamEntry.roundIds || teamEntry.roundIds.includes(r.id)))
+  const details = { ...allDetails, rounds: teamRounds, team: teamEntry.team, contact: teamEntry.contact, players: teamEntry.players, sponsor: sponsorEntry }
   const teamBase = `/profile/tournaments/${open?.id}/team~${teamEntry.id}`
-  const sponsorBase = `/profile/tournaments/${open?.id}/sponsor~${sponsorEntry.id}`
+  const sponsorBase = `/profile/tournaments/${open?.id}/sponsor~${sponsorEntry?.id}`
   // Writes back into the open team's / sponsor's own entry in the lists.
   const saveTeamEntry = patch =>
     saveDetails(open.id, { teams: allDetails.teams.map(t => (t.id === teamEntry.id ? { ...t, ...patch } : t)) })
@@ -94,6 +170,11 @@ export default function ProfileTournamentsPage() {
   // an edit-player screen and back; null means "not editing" (the form then
   // starts from what's saved). Cleared on Save / Cancel.
   const [teamDraft, setTeamDraft] = useState(null)
+
+  // Round scorecards: the scores saved per team + round, and the draft being
+  // edited on the open scorecard (null when not editing).
+  // Scorecards are view only: the scores shown come from the round's results.
+  const scoresOf = round => roundScores(undefined, details.team, details.players, round)
   const savedTeamDraft = {
     name: details.team.name,
     fullName: details.contact.fullName,
@@ -156,20 +237,19 @@ export default function ProfileTournamentsPage() {
     goOrder()
   }
 
-  // Edit Sponsor draft — the same convention again. The images only live in
-  // the draft (a File can't be saved to the store), so they don't survive
-  // saving; everything else does.
+  // Edit Sponsor draft — the same convention again. Image URLs (the
+  // sponsor-image files) save; an uploaded File only lives in the draft.
   const [sponsorDraft, setSponsorDraft] = useState(null)
   const savedSponsorDraft = {
-    name: details.sponsor.name,
-    website: details.sponsor.website,
-    message: details.sponsor.message ?? '',
-    contactName: details.sponsor.contactName ?? 'First Last',
-    contactEmail: details.sponsor.contactEmail ?? 'email@emailaddress.com',
-    contactPhone: details.sponsor.contactPhone ?? '(000) 000-0000',
-    textUpdates: !!details.sponsor.textUpdates,
-    image: null,
-    appImage: null,
+    name: details.sponsor?.name,
+    website: details.sponsor?.website,
+    message: details.sponsor?.message ?? '',
+    contactName: details.sponsor?.contactName ?? 'First Last',
+    contactEmail: details.sponsor?.contactEmail ?? 'email@emailaddress.com',
+    contactPhone: details.sponsor?.contactPhone ?? '(000) 000-0000',
+    textUpdates: !!details.sponsor?.textUpdates,
+    image: details.sponsor?.image ?? null,
+    appImage: details.sponsor?.appImage ?? null,
   }
   const sDraft = sponsorDraft ?? savedSponsorDraft
   const goSponsor = () => {
@@ -178,8 +258,13 @@ export default function ProfileTournamentsPage() {
   }
   const saveSponsor = () => {
     if (!sDraft.name.trim() || !sDraft.contactName.trim() || !sDraft.contactEmail.trim()) return
+    // Only image URLs can be saved (a File can't go in the store).
     const { image, appImage, ...fields } = sDraft
-    saveSponsorEntry(fields)
+    saveSponsorEntry({
+      ...fields,
+      ...(typeof image === 'string' || image === null ? { image: image ?? undefined } : {}),
+      ...(typeof appImage === 'string' || appImage === null ? { appImage: appImage ?? undefined } : {}),
+    })
     goSponsor()
   }
 
@@ -254,6 +339,7 @@ export default function ProfileTournamentsPage() {
     setTeamDraft(null)
     goTeam()
   }
+  const eventSiteUrl = `https://events.golfstatus.dev/${(open?.name ?? '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
   if (open) {
     if (screen === 'team' && sub === 'edit-team') {
       panelTitle = 'Team Details'
@@ -322,13 +408,25 @@ export default function ProfileTournamentsPage() {
         { name: 'Save', type: 'black', action: saveSponsor },
         { name: 'Cancel', type: 'light-grey', action: goSponsor },
       ]
+    } else if (screen === 'sponsor' && sub === 'sponsor-forms') {
+      panelTitle = 'Form Responses'
+      panelBack = goSponsor
+      panelBody = (
+        <ProfileFormResponses
+          order={responseOrders.find(o => o.id === sponsorEntry.responsesOrderId)}
+          packageName={sponsorEntry.responsesPackageName}
+          category="sponsor"
+          entityName={sponsorEntry.name}
+          onSaveAnswer={saveResponseAnswer}
+        />
+      )
     } else if (screen === 'sponsor') {
       panelTitle = 'Sponsor Overview'
       panelBack = () => navigate(`${base}/details-v2`)
       panelBody = <SponsorOverview details={details} onEditSponsor={() => {
           setSponsorDraft(null)
           navigate(`${sponsorBase}/edit-sponsor`)
-        }} />
+        }} onSponsorForms={() => navigate(`${sponsorBase}/sponsor-forms`)} />
     } else if (screen === 'order' && orderMode === 'edit') {
       panelTitle = 'Edit Order'
       panelBack = goOrder
@@ -354,12 +452,21 @@ export default function ProfileTournamentsPage() {
           onEditResponses={() => navigate(`${base}/order/${orderId}~responses`)}
         />
       )
+    } else if (screen === 'team' && sub?.startsWith('scorecard-')) {
+      const round = teamRounds.find(r => r.id === sub.slice(10))
+      panelTitle = 'Scorecard Details'
+      panelBack = () => navigate(teamBase)
+      panelBody = round && (
+        <RoundScorecard round={round} team={details.team} players={details.players} draft={scoresOf(round)} />
+      )
     } else if (screen === 'team') {
       panelTitle = 'Team Overview'
       panelBack = () => navigate(`${base}/details-v2`)
       panelBody = (
         <TournamentTeamOverview
           details={details}
+          eventSiteUrl={eventSiteUrl}
+          onOpenScorecard={round => navigate(`${teamBase}/scorecard-${round.id}`)}
           onEditTeam={() => {
             setTeamDraft(null)
             navigate(`${teamBase}/edit-team`)
@@ -377,7 +484,7 @@ export default function ProfileTournamentsPage() {
         />
       )
     } else {
-      panelBody = <Details tournament={open} details={allDetails} onOpenTeam={team => navigate(`/profile/tournaments/${open.id}/team~${team.id}`)} onOpenSponsor={sponsor => navigate(`/profile/tournaments/${open.id}/sponsor~${sponsor.id}`)} onOpenOrder={order => navigate(`${base}/order/${order.id}`)} />
+      panelBody = <Details tournament={open} details={allDetails} onManage={() => navigate(`/tournaments/${open.id}`)} onOpenTeam={team => navigate(`/profile/tournaments/${open.id}/team~${team.id}`)} onOpenSponsor={sponsor => navigate(`/profile/tournaments/${open.id}/sponsor~${sponsor.id}`)} onOpenOrder={order => navigate(`${base}/order/${order.id}`)} />
     }
   }
   const query = search.trim().toLowerCase()
@@ -396,13 +503,20 @@ export default function ProfileTournamentsPage() {
         {visible.map(t => (
           <FullListRow
             key={t.id}
-            onClick={() => navigate(`/profile/tournaments/${t.id}/details-v2`)}
+            onClick={() => navigate(isManagingOnly(t) ? `/tournaments/${t.id}` : `/profile/tournaments/${t.id}/details-v2`)}
             image={<img src={t.image} alt="" />}
             info={
               <>
                 <FullListRowText title={t.name} lines={[t.organization]} />
                 <FullListRowText lines={[t.dates, t.course]} />
               </>
+            }
+            action={
+              <span className="pt-roles">
+                {t.roles.includes('playing') && <FontAwesomeIcon icon={faCircleUser} title="Playing" aria-label="Playing" role="img" />}
+                {t.roles.includes('managing') && <FontAwesomeIcon icon={faCog} title="Managing" aria-label="Managing" role="img" />}
+                {isManagingOnly(t) && <FontAwesomeIcon icon={faExternalLinkSquareAlt} title="Opens the tournament overview" aria-label="Opens the tournament overview" role="img" />}
+              </span>
             }
           />
         ))}

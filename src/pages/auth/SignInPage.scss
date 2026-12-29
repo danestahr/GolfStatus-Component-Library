@@ -1,0 +1,127 @@
+.si-page {
+  color: #232323;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.si-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  background: #000;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+
+  // The logo draws in currentColor, which is black inside an <img>
+  img {
+    width: 48px;
+    height: 48px;
+    filter: invert(1);
+  }
+}
+
+.si-notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  background: #efefef;
+  font-size: 12px;
+
+  p {
+    flex: 1;
+    margin: 0;
+  }
+
+  .si-notice-icon {
+    font-size: 16px;
+  }
+}
+
+.si-content {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 64px 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 32px;
+    line-height: 1.4;
+  }
+
+  p {
+    margin: 0;
+  }
+
+  > gs-button {
+    margin-top: 24px;
+  }
+}
+
+.si-subtitle {
+  margin-top: 8px !important;
+  margin-bottom: 36px !important;
+}
+
+.si-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: #00767c;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.si-fields {
+  margin-bottom: 36px;
+
+  // The page column already sets the side padding
+  gs-form-section {
+    padding: 0;
+  }
+}
+
+// App code step
+.si-verify {
+  .si-subtitle {
+    margin-top: 0 !important;
+  }
+
+  .si-fields {
+    margin-bottom: 24px;
+  }
+
+  > gs-button {
+    margin: 0 0 36px;
+    justify-content: center;
+  }
+}
+
+.si-social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid rgba(190, 190, 190, 0.5);
+}
+
+// Dark grey text at 70% opacity. Set as a color so the links inside keep full
+// strength; field labels already get 70% from GSField.
+.si-content h1,
+.si-content p,
+.si-notice p,
+.si-social > span {
+  color: rgba(35, 35, 35, 0.7);
+}

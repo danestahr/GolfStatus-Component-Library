@@ -7,9 +7,8 @@
   @include gs-font($small-font, $regular-font-weight, normal);
   line-height: 1.4;
 
-  h3 {
+  h2, h3, h4 {
     margin: 0;
-    @include gs-font($medium-font, $bold-font-weight, normal);
   }
 
   p {
@@ -41,6 +40,13 @@
   gap: $x-large-pad;
 }
 
+.spo-hero-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+}
+
 .spo-hero-info {
   flex: 1;
   min-width: 0;
@@ -50,16 +56,17 @@
 }
 
 .spo-image {
+  overflow: hidden;
   width: 168px;
   max-width: 100%;
   aspect-ratio: 2 / 1;
   border: 1px solid $grey-100;
   border-radius: 4px;
-  background: #888;
+  background: $cyan-700;
 }
 
 .spo-name {
-  @include gs-font($large-font, $bold-font-weight, normal);
+  @include gs-font($x-large-font, $bold-font-weight, normal);
   line-height: 1.2;
 }
 
@@ -84,6 +91,11 @@
 
 // ── Sponsored holes ──
 
+.spo-section-title {
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
 .spo-section {
   display: flex;
   flex-direction: column;
@@ -93,69 +105,112 @@
 
 .spo-tile {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $x-large-pad;
+  flex-direction: column;
+  gap: 24px;
   padding: 36px $x-large-pad;
   border-radius: 8px;
   background: #f3f3f3;
+}
 
-  // Narrow: image full width, holes in a three-column grid below.
+// Round name and dates on the left, the in-app sponsor image on the right.
+.spo-tile-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+
+  // Narrow: image full width below the round name.
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: stretch;
   }
 }
 
-.spo-tile-info {
-  display: flex;
-  flex-direction: column;
-  gap: $medium-large-pad;
+.spo-round-name {
+  @include gs-font($medium-font, $bold-font-weight, normal);
+  line-height: 1.2;
 }
 
 .spo-app-image {
+  overflow: hidden;
+  flex: none;
   width: 224px;
   max-width: 100%;
   aspect-ratio: 4 / 1;
   border: 1px solid $grey-100;
   border-radius: 4px;
-  background: #888;
+  background: $orange-700;
 
   @media (max-width: 600px) {
     width: 100%;
   }
 }
 
-// Wide: five to a row, the last row pushed to the right edge.
-.spo-holes {
+.spo-courses {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  align-content: center;
-  gap: $medium-pad;
-  width: 334px;
-  max-width: 100%;
+  flex-direction: column;
+  gap: 24px;
+}
 
-  @media (max-width: 600px) {
-    display: grid;
+.spo-course {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.spo-course-name {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+  opacity: $medium-opacity;
+}
+
+// 1x9 grid of pill buttons on desktop, 3x3 on tablet and below.
+.spo-holes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 8px;
+
+  @media (max-width: 1100px) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
   }
 }
 
 .spo-hole {
   display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  width: 52px;
-  padding: 16px;
-  border: 1px solid rgba(0, 0, 0, 0.1);
-  border-radius: 8px;
-  @include gs-font($small-font, $bold-font-weight, normal);
-  line-height: 1.4;
 
-  @media (max-width: 600px) {
-    width: auto;
+  gs-button {
+    flex: 1;
+    display: flex;
+    justify-content: center;
   }
+}
+
+// Text for screen readers only (e.g. "Hole" before each number).
+.spo-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.spo-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.spo-app-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }

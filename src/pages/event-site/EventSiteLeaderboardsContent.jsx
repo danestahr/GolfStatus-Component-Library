@@ -5,6 +5,7 @@ import { faArrowRight, faCircleXmark, faDisplay, faMagnifyingGlass, faStar } fro
 import GSButton from '../../gs-lib/components/gs-button'
 import GSImage from '../../gs-lib/components/gs-image'
 import { eventSiteLeaderboards } from '../../data/mockEventSiteLeaderboards.js'
+import { sponsorLogoFor } from '../../data/sponsorImages'
 import sponsorImagePending from '../../assets/sponsor-image-pending-2-1.jpg'
 import './EventSiteLeaderboardsContent.scss'
 
@@ -83,8 +84,8 @@ export default function EventSiteLeaderboardsContent({ ctaColor = 'primary-color
 
       <div className="es-packages-band es-leaderboards-sponsors">
         <div className="es-packages-inner es-leaderboards-banners">
-          <GSImage ratio="wide" style={{ width: 160, aspectRatio: '2 / 1' }} src={sponsorImagePending} alt="Sponsor" />
-          <GSImage ratio="wide" style={{ width: 160, aspectRatio: '2 / 1' }} src={sponsorImagePending} alt="Sponsor" />
+          <GSImage ratio="wide" style={{ width: 160, aspectRatio: '2 / 1' }} src={sponsorLogoFor('lb-1', sponsorImagePending)} alt="Sponsor" />
+          <GSImage ratio="wide" style={{ width: 160, aspectRatio: '2 / 1' }} src={sponsorLogoFor('lb-2', sponsorImagePending)} alt="Sponsor" />
         </div>
       </div>
 

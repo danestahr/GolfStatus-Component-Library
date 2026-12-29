@@ -1,0 +1,63 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.rs {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h2,
+  h3 {
+    margin: 0;
+  }
+}
+
+.rs-header {
+  padding: $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.rs-title {
+  @include gs-font($x-large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+
+
+
+
+.rs-total {
+  white-space: nowrap;
+}
+
+.rs-bold {
+  font-weight: $bold-font-weight;
+}
+
+.rs-muted {
+  color: rgba($grey-800, 0.7);
+}
+
+// The scorecard spans the full width of its section on every screen.
+.rs-grid {
+  width: 100%;
+  overflow-x: auto;
+  padding-top: $medium-pad;
+
+  gs-scorecard,
+  gs-scorecard > .scorecard,
+  gs-scorecard > .scorecard > gs-item-list {
+    width: 100%;
+  }
+
+  gs-scorecard > .scorecard > gs-item-list {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .inline-grid {
+    display: grid;
+    width: 100%;
+  }
+}

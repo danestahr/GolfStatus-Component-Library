@@ -1,0 +1,551 @@
+@import '../../../gs-lib/styles/golfstatus.scss';
+
+// Layout only; the look comes from the GS components.
+.tfa {
+  outline: none;
+  padding-bottom: $x-large-pad;
+
+  p {
+    margin: 0 0 $medium-pad;
+  }
+
+  // The stepper stays put while a step scrolls
+  .qs-stepper-wrap {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: $white;
+  }
+}
+
+
+.tfa-recovery {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  line-height: 1.4;
+  color: $grey-800;
+
+  p {
+    margin: 0;
+  }
+}
+
+.tfa-recovery-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  h3 {
+    flex: 1;
+    margin: 0;
+    font-size: 16px;
+  }
+
+  gs-button {
+    height: 40px;
+    margin: 0;
+    justify-content: center;
+  }
+
+  @include large-phone() {
+    .tfa-recovery-download .button-title {
+      display: none;
+    }
+  }
+}
+
+.tfa-recovery-warning {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px; // 36px above the codes
+  padding: 12px;
+  border-radius: 8px;
+  background: $orange-50;
+  font-size: 12px;
+
+  svg {
+    color: $orange-400;
+  }
+
+  p {
+    opacity: 0.7;
+  }
+}
+
+.tfa-codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    border-radius: 8px;
+    background: #eee;
+  }
+
+  code {
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    user-select: all;
+  }
+
+  @include large-phone() {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+}
+
+// Readable by screen readers only
+.tfa-announcer {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Let the longer drawer labels size their own buttons instead of being clipped
+.tfa-panel:not(.qs-panel--steps) gs-action-drawer gs-item-list > .grid {
+  justify-content: center;
+
+  gs-list-item {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 208px;
+    max-width: 100%;
+
+    // A lone button fills the drawer on phones
+    @include large-phone() {
+      &:only-child {
+        flex: 1;
+      }
+    }
+  }
+}
+
+// On phones the banner's buttons drop below its message
+.tfa-panel gs-page-banner gs-action-bar {
+  @include large-phone() {
+    flex-wrap: wrap;
+    gap: $medium-pad;
+
+    > .head {
+      width: 100%;
+    }
+  }
+}
+
+// Title bar above a screen's content
+.tfa-header {
+  border-bottom: 1px solid #eee;
+
+  > gs-action-bar.x-large-pad {
+    padding: $x-large-pad;
+  }
+
+  .head {
+    font-size: 20px;
+  }
+}
+
+// Landing screen header: the dot turns green once two-factor is on
+.tfa-status-header {
+  .head {
+    display: flex;
+    align-items: center;
+    gap: $large-pad;
+
+    svg {
+      color: $grey-800;
+    }
+  }
+
+  &--on .head svg {
+    color: $green;
+  }
+}
+
+.tfa gs-empty-list {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 120px $x-large-pad;
+  line-height: 1.4;
+}
+
+// Step 1: scan the code
+.tfa-scan {
+  display: flex;
+  flex-direction: column;
+  padding: 56px $x-large-pad;
+  line-height: 1.4;
+  color: $grey-800;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+
+  p {
+    margin: 0;
+  }
+
+  .tfa-muted {
+    opacity: 0.7;
+  }
+}
+
+.tfa-scan-columns {
+  display: flex;
+  align-items: stretch;
+  gap: 36px;
+
+  @include large-phone() {
+    flex-direction: column;
+  }
+}
+
+.tfa-scan-column {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  flex: 1;
+  min-width: 0;
+}
+
+.tfa-scan-apps {
+  justify-content: center;
+}
+
+.tfa-scan-divider {
+  display: flex;
+  width: 1px;
+
+  @include large-phone() {
+    width: 100%;
+    height: 1px;
+  }
+}
+
+.tfa-qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 36px;
+  border-radius: 8px;
+  background: $grey-800;
+  color: $white;
+
+  .tfa-qr-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.7;
+  }
+
+  .tfa-qr {
+    width: 240px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+  }
+}
+
+.tfa-key-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 8px;
+  background: $grey-50;
+  font-size: 12px;
+
+  .tfa-key-text {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+}
+
+.tfa-app {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  gs-button {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+.tfa-app-info {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.tfa-app-logo {
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+
+// No text under the QR spinner, so its empty text area mustn't push it off center
+.tfa-qr gs-loading-spinner-overlay .text-section {
+  display: none;
+}
+
+// Step 2: confirmation code
+.tfa-verify {
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+
+  // This wrapper already spaces the field
+  gs-form-section {
+    padding: 0;
+  }
+}
+
+// Identity check
+.tfa-identity {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $grey-800;
+
+  p {
+    margin: 0;
+  }
+
+  .tfa-muted {
+    opacity: 0.7;
+  }
+}
+
+.tfa-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: $x-large-pad;
+  border: 1px solid $grey-200;
+  border-radius: 8px;
+
+  img {
+    width: 54px;
+    height: 54px;
+    padding: 2px;
+    border: 2px solid #eee;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  gs-button {
+    flex-shrink: 0;
+    margin: 0;
+  }
+
+  @include large-phone() {
+    flex-direction: column;
+    align-items: flex-start;
+
+    gs-button {
+      align-self: stretch;
+      justify-content: center;
+    }
+  }
+}
+
+.tfa-profile-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+// One app's download page
+.tfa-download {
+  display: flex;
+  gap: 36px;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 14px;
+  line-height: 1.4;
+  color: $grey-800;
+
+  p {
+    margin: 0;
+  }
+
+  .tfa-muted {
+    opacity: 0.7;
+  }
+
+  @include large-phone() {
+    flex-direction: column;
+  }
+}
+
+// A store card, with the divider that separates it from the one before
+.tfa-download-slot {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 36px;
+
+  &:not(:first-child) {
+    flex-basis: 37px;
+  }
+
+  @include large-phone() {
+    &,
+    &:not(:first-child) {
+      flex: none;
+      flex-direction: column;
+    }
+  }
+}
+
+.tfa-store {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+  padding: 36px;
+  border-radius: 8px;
+  background: $grey-50;
+
+  .tfa-app-info {
+    flex: none;
+    gap: 12px;
+  }
+
+  > gs-button {
+    margin: 0;
+    justify-content: center;
+  }
+}
+
+.tfa-app-logo--large {
+  width: 56px;
+  height: 56px;
+  border-width: 2px;
+  border-radius: 18px;
+}
+
+.tfa-store-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+
+  img {
+    width: 240px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    border-radius: 8px;
+  }
+
+  @include large-phone() {
+    display: none;
+  }
+}
+
+// Turning two-factor off
+.tfa-status-header--danger .head svg {
+  color: $red-600;
+}
+
+.tfa-disable {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  padding: $x-large-pad;
+  border: 1px solid $red-400;
+  border-radius: 8px;
+
+  @include large-phone() {
+    .tfa-disable-profile,
+    .tfa-scan-divider {
+      display: none;
+    }
+  }
+}
+
+.tfa-disable-profile {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+
+  img {
+    width: 54px;
+    height: 54px;
+    padding: 2px;
+    border: 2px solid #404040;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+    overflow-wrap: anywhere;
+  }
+}
+
+.tfa-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 100px;
+  background: #b5f6c2;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  line-height: 12px;
+  text-transform: uppercase;
+
+  svg {
+    font-size: 12px;
+  }
+}
+
+.tfa-disable-code {
+  flex: 1;
+  align-self: center;
+  min-width: 0;
+
+  // The card already spaces the field
+  gs-form-section {
+    padding: 0;
+  }
+}

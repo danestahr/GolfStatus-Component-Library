@@ -10,6 +10,7 @@ import { formatMoney } from '../../components/orders/orderUtils'
 import { sponsors, SPONSOR_TIERS } from '../../data/mockSponsors.js'
 import { eventSitePackages } from '../../data/mockEventSitePackages.js'
 import { loadSavedPackages } from '../../data/eventSitePackageCategories.js'
+import { sponsorLogoFor } from '../../data/sponsorImages'
 import sponsorImagePending from '../../assets/sponsor-image-pending-2-1.jpg'
 import './EventSiteSponsorsContent.scss'
 
@@ -50,7 +51,7 @@ export default function EventSiteSponsorsContent({ description, ctaColor = 'prim
             <div className="es-packages-card es-sponsors-card">
               {tier === 'Technology Sponsor' ? (
                 <GSSplitView
-                  left={<GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorImagePending} alt={items[0].sponsorName} />}
+                  left={<GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorLogoFor(items[0].sponsorName, sponsorImagePending)} alt={items[0].sponsorName} />}
                   right={
                     <div className="es-sponsor-feature-name-wrap">
                       <div className="es-sponsor-feature">
@@ -117,7 +118,7 @@ function SponsorGrid({ items, columns, ctaColor, btn }) {
       items={items}
       listItem={sponsor => (
         <div className="es-sponsor-tile" style={{ width: '100%' }}>
-          <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorImagePending} alt={sponsor.sponsorName} />
+          <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorLogoFor(sponsor.sponsorName, sponsorImagePending)} alt={sponsor.sponsorName} />
           <GSActionBar
             type="H5"
             header={sponsor.sponsorName}

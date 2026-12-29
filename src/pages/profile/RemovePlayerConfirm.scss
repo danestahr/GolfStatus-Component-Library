@@ -12,9 +12,9 @@
     color: $red-600;
   }
 
-  h3 {
+  h2 {
     margin: 0;
-    @include gs-font($large-font, $bold-font-weight, normal);
+    @include gs-font($x-large-font, $bold-font-weight, normal);
     color: $grey-800;
   }
 }

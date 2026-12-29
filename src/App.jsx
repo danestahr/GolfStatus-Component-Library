@@ -28,6 +28,9 @@ import TournamentSection from './pages/tournaments/overview/TournamentSection.js
 import EventWebsitePage from './pages/event-site/EventWebsitePage.jsx'
 import ProfileOverviewPage from './pages/profile/ProfileOverviewPage.jsx'
 import ProfileTournamentsPage from './pages/profile/ProfileTournamentsPage.jsx'
+import ProfileSettingsPage from './pages/profile/ProfileSettingsPage.jsx'
+
+import SignInPage from './pages/auth/SignInPage.jsx'
 
 // To add a new prototype page:
 // 1. Create the file in src/pages/
@@ -65,7 +68,7 @@ function AppShell() {
   // The tournament overview carries its own tournament-management sidebar, so
   // it replaces the prototype nav too (/tournaments/quick-start stays on the list).
   const isOverviewPage = /^\/tournaments\/(?!quick-start)[^/]+/.test(location.pathname)
-  const isStandalonePage = location.pathname.startsWith('/event-site') || location.pathname.startsWith('/profile') || isOverviewPage
+  const isStandalonePage = location.pathname.startsWith('/event-site') || location.pathname.startsWith('/profile') || location.pathname.startsWith('/account-settings') || location.pathname === '/sign-in' || isOverviewPage
 
   return (
     <>
@@ -79,6 +82,7 @@ function AppShell() {
             <span>GolfStatus</span>
           </div>
           <div className="app-nav-items">
+            <NavItem to="/sign-in" label="Sign In" />
             <NavItem to="/invoices" label="Invoices" />
             <NavItem to="/scorecards" label="Scorecards" />
             <NavItem to="/tournaments" label="Tournaments" />
@@ -102,6 +106,7 @@ function AppShell() {
         <main ref={mainRef} style={{ flex: 1, background: isStandalonePage ? '#fff' : '#f7f7f7', overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
           <Routes>
             <Route path="/" element={<InvoiceListPage />} />
+            <Route path="/sign-in" element={<SignInPage />} />
             <Route path="/invoices" element={<InvoiceListPage />} />
             <Route path="/invoices/:id" element={<InvoiceDetailPage />} />
             <Route path="/scorecards" element={<ScorecardListPage />} />
@@ -149,6 +154,7 @@ function AppShell() {
             <Route path="/orders/:id/responses" element={<OrdersDraft1Page />} />
             <Route path="/event-site/*" element={<EventWebsitePage />} />
             <Route path="/profile" element={<ProfileOverviewPage />} />
+            <Route path="/account-settings" element={<ProfileSettingsPage />} />
             <Route path="/profile/tournaments" element={<ProfileTournamentsPage />} />
             <Route path="/profile/tournaments/:tournamentId" element={<ProfileTournamentsPage />} />
             <Route path="/profile/tournaments/:tournamentId/:screen" element={<ProfileTournamentsPage />} />

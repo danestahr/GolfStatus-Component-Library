@@ -45,11 +45,6 @@
 .team-card-avatars {
   display: flex;
 
-  // Cyan stroke once the team is checked in; grey until then.
-  &.is-checked-in img {
-    border-color: $cyan-300;
-  }
-
   img {
     width: 54px;
     height: 54px;
@@ -60,6 +55,12 @@
     object-fit: cover;
     // Solid fill so a transparent avatar doesn't show the one it overlaps.
     background: $white;
+
+    // Cyan stroke once the player is checked in; grey until then. A partly
+    // checked-in team shows a mix, while the status badge stays grey.
+    &.is-checked-in {
+      border-color: $cyan-700;
+    }
 
     & + img {
       margin-left: -16px;
@@ -72,6 +73,7 @@
 }
 
 .team-card-name {
+  margin: 0;
   @include gs-font($medium-font, $bold-font-weight, normal);
   line-height: 1.2;
 }
@@ -80,13 +82,50 @@
   opacity: $medium-opacity;
 }
 
+.team-card-pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+// Summary tile: a white pill with the team code beside the status pill.
+
+// Mobile summary tile: the status pill shrinks to its icon. The label stays
+// in the DOM, visually hidden, so screen readers still read it.
+@media (max-width: 600px) {
+  .is-compact .team-card-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+.team-card-code-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: $medium-pad;
+  padding: $medium-pad $medium-large-pad;
+  border: 0;
+  border-radius: $huge-radius;
+  background: $white;
+  color: $grey-800;
+  cursor: pointer;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+}
+
 .team-card-status {
   display: inline-flex;
   align-items: center;
   gap: $medium-pad;
   padding: $medium-pad $medium-large-pad;
   border-radius: $huge-radius;
-  background: #232323;
+  background: $cyan-700;
   color: $white;
   @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
   text-transform: uppercase;
@@ -106,7 +145,7 @@
   gap: $x-large-pad;
   padding: $x-large-pad;
   border-radius: 16px;
-  background: #00767c;
+  background: $grey-800;
   color: $white;
   cursor: default;
 }

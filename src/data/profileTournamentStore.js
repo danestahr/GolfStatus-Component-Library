@@ -1,3 +1,4 @@
+import { sponsorFor } from './sponsorImages.js'
 import { useSyncExternalStore } from 'react'
 import { PROFILE_TOURNAMENT_DETAILS, PROFILE_TOURNAMENT_DETAILS_BY_ID } from './mockProfileTournamentDetails'
 
@@ -27,12 +28,28 @@ const emit = () => {
 const defaultPlayer = id => PROFILE_TOURNAMENT_DETAILS.players.find(d => d.id === id)
 
 // Players saved before pictures / the app flag existed pick up their defaults by id.
-const withPlayerDefaults = players =>
-  players.map(p => ({
-    ...p,
-    avatar: p.avatar ?? defaultPlayer(p.id)?.avatar,
-    appDownloaded: p.appDownloaded ?? defaultPlayer(p.id)?.appDownloaded ?? false,
-  }))
+// A team has at most one Pro and at most one main contact — extras past the
+// first are dropped here so no screen can ever show two.
+// Players saved before the flag existed (none has `mainContact` at all) get
+// the first player as the contact; an explicit false everywhere means "none".
+const withPlayerDefaults = players => {
+  const legacy = players.every(p => p.mainContact === undefined)
+  return players
+    .map((p, i) => ({
+      ...p,
+      mainContact: legacy ? i === 0 : p.mainContact,
+    }))
+    .map(p => ({
+      ...p,
+      avatar: p.avatar ?? defaultPlayer(p.id)?.avatar,
+      appDownloaded: p.appDownloaded ?? defaultPlayer(p.id)?.appDownloaded ?? false,
+    }))
+    .map((p, i, all) => ({
+      ...p,
+      pro: !!p.pro && all.findIndex(q => q.pro) === i,
+      mainContact: !!p.mainContact && all.findIndex(q => q.mainContact) === i,
+    }))
+}
 
 export function getDetails(id) {
   if (!snapshots[id]) {
@@ -41,7 +58,9 @@ export function getDetails(id) {
     // team / sponsor keeps them as the top-level team / contact / players /
     // sponsor, which is lifted into the lists here.
     const teams = merged.teams ?? [{ id: 'team-1', team: merged.team, contact: merged.contact, players: merged.players }]
-    const sponsors = merged.sponsors ?? [{ id: 'sponsor-1', ...merged.sponsor }]
+    // The shared default sponsor gets a different sample sponsor per tournament.
+    const sampleSponsor = saved[id]?.sponsor ? {} : sponsorFor(id, {})
+    const sponsors = merged.sponsors ?? [{ id: 'sponsor-1', ...merged.sponsor, ...sampleSponsor }]
     snapshots[id] = { ...merged, teams: teams.map(t => ({ ...t, players: withPlayerDefaults(t.players) })), sponsors }
   }
   return snapshots[id]

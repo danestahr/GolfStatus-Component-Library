@@ -1,10 +1,9 @@
 import { useState } from 'react'
-import { faGripLines, faPen, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faCircleUser, faGripLines, faPen, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSActionBar from '../../gs-lib/components/gs-action-bar'
 import GSFormSection from '../../gs-lib/components/gs-form-section'
 import GSinput from '../../gs-lib/components/gs-input'
-import GSToggle from '../../gs-lib/components/gs-toggle'
 import GSButton from '../../gs-lib/components/gs-button'
 import { avatarFor } from './profileAvatars'
 import './EditTeamFields.scss'
@@ -25,9 +24,11 @@ export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPla
     setDragIndex(to)
   }
 
+  const contactPlayer = draft.players.find(p => p.mainContact)
+
   return (
     <div className="etf">
-      <GSActionBar type="form-header H3" header="Edit Team" />
+      <GSActionBar type="form-header H2" header="Edit Team" />
 
       <GSFormSection
         type="vertical xx-large-gap"
@@ -67,6 +68,9 @@ export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPla
                         <div className="etf-muted">{player.email}</div>
                         <div className="etf-muted">{player.phone}</div>
                       </div>
+                      {player.mainContact && (
+                        <FontAwesomeIcon className="etf-contact" icon={faCircleUser} title="Team contact" aria-label="Team contact" role="img" />
+                      )}
                       <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={() => onEditPlayer(player)} />
                     </div>
                     <span
@@ -86,6 +90,7 @@ export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPla
         ]}
       />
 
+      {!contactPlayer && (
       <GSFormSection
         title="Contact Information"
         type="vertical xx-large-gap"
@@ -109,22 +114,9 @@ export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPla
             customView: true,
             value: <GSinput placeholder="0000000000" textValue={draft.phone} onChange={e => onChange({ phone: e.target.value })} />,
           },
-          {
-            label: 'Text updates',
-            description: 'Get tournament updates by text message.',
-            isEditable: true,
-            customView: true,
-            value: (
-              <GSToggle
-                value={draft.textUpdates}
-                onClick={() => onChange({ textUpdates: !draft.textUpdates })}
-                trueDescription="On"
-                falseDescription="Off"
-              />
-            ),
-          },
         ]}
       />
+      )}
     </div>
   )
 }

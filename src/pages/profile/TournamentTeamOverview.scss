@@ -27,13 +27,73 @@
 .tto-hero {
   display: flex;
   flex-direction: column;
-  gap: $x-large-pad;
+  gap: 16px;
   padding: 56px $x-large-pad;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 }
 
+// Mobile Figma: the header sits on the page (no grey card), actions centered
+// beside the team name block.
+.tto-hero .team-card {
+  padding: 0;
+  background: none;
+}
+
+.tto-hero .team-card-actions {
+  flex-direction: row;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .tto-hero .team-card-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.tto-add--mobile {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .tto-hero .team-card-avatars {
+    display: none;
+  }
+
+  .tto-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  // Checked in: just the check icon. The label stays for screen readers.
+  .tto-hero .team-card-status:not(.is-not) .team-card-status-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 600px) {
+  .tto-add--desktop {
+    display: none;
+  }
+
+  .tto-add--mobile {
+    display: block;
+  }
+}
+
 .tto-hero .team-card-name {
-  font-size: $large-font;
+  font-size: $x-large-font;
 }
 
 .tto-hero-top {
@@ -135,21 +195,36 @@
 }
 
 .tto-player {
+  // Grey section style (same as .tto-well) instead of a white shadowed tile.
+  background: #f3f3f3;
+  box-shadow: none;
+  border-radius: 16px;
   display: flex;
   flex-direction: column;
-  gap: $large-pad;
+  gap: 0;
 }
 
 .tto-player-row {
-  display: flex;
+  // Desktop: photo, details and actions in one row.
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas: 'photo info actions';
   align-items: center;
   gap: $x-large-pad;
+
+  // Mobile layout: photo top-left, actions top-right, details below.
+  @media (max-width: 600px) {
+    grid-template-columns: 1fr auto;
+    grid-template-areas: 'photo actions' 'info actions';
+    grid-template-rows: auto auto;
+  }
 }
 
 .tto-player-photo {
-  flex: none;
-  width: 84px;
-  height: 84px;
+  grid-area: photo;
+  justify-self: start;
+  width: 82px;
+  height: 82px;
   box-sizing: border-box;
   border: 2px solid $grey-100;
   border-radius: 50%;
@@ -157,7 +232,7 @@
 }
 
 .tto-player-info {
-  flex: 1;
+  grid-area: info;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -182,19 +257,40 @@
   color: $green-800;
   @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
   text-transform: uppercase;
+
+  // Matches the team card's "Checked In" badge.
+  &--checked-in {
+    display: inline-flex;
+    align-items: center;
+    gap: $medium-pad;
+    background: $cyan-700;
+    color: $white;
+  }
 }
 
 .tto-player-actions {
-  flex: none;
+  grid-area: actions;
+  align-self: center;
   display: flex;
+  flex-direction: row;
   align-items: center;
   gap: $medium-pad;
+
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }
 
 .tto-notes {
-  padding: $large-pad;
-  border-radius: $medium-radius;
-  background: #e0f7f8;
+  // Divided from the player row by a line, 24px either side.
+  margin-top: $x-large-pad;
+  padding: $x-large-pad 0 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+  background: none;
+
+  // Text only (color, not opacity) so the divider keeps its own strength.
+  color: rgba($grey-800, 0.7);
 }
 
 .tto-overline {
@@ -203,12 +299,27 @@
   opacity: $medium-opacity;
 }
 
-// Round: tile with the round's details and its Scorecard / Hole Assignments buttons.
-.tto-round {
+// Round: grey section with the round's details and its hole assignment card
+// (stacks on narrow screens).
+.tto-round-block {
   display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+}
+
+.tto-round-title {
+  margin: 0;
+  @include gs-font($medium-font, $bold-font-weight, normal);
+  line-height: 1.2;
+}
+
+.tto-well.tto-round {
+  flex-direction: row;
   align-items: center;
+  justify-content: space-between;
   gap: $x-large-pad;
   flex-wrap: wrap;
+  border-radius: 16px;
 }
 
 .tto-round-info {
@@ -216,29 +327,65 @@
   min-width: 180px;
   display: flex;
   flex-direction: column;
+  align-items: flex-end;
   gap: $medium-large-pad;
+  text-align: right;
+
+  @media (max-width: 600px) {
+    align-items: flex-start;
+    text-align: left;
+  }
 }
 
-.tto-round-name {
-  @include gs-font($medium-font, $bold-font-weight, normal);
-}
-
-.tto-round-actions {
-  flex: none;
+// White card for where the team starts: hole, tee time, course and pairings.
+.tto-round-hole {
+  flex: 1;
+  min-width: 220px;
   display: flex;
   flex-direction: column;
   gap: $medium-pad;
-  width: 200px;
+  padding: $x-large-pad;
+  border-radius: $medium-radius;
+  background: $white;
+  color: $grey-800;
+
+  @media (max-width: 600px) {
+    flex-basis: 100%;
+  }
+}
+
+.tto-round-hole-button {
+  margin-top: $medium-large-pad;
 
   gs-button {
     display: flex;
     justify-content: center;
     width: 100%;
   }
+}
 
-  @media (max-width: 600px) {
-    width: 100%;
-  }
+.tto-round-hole--empty {
+  justify-content: center;
+  background: transparent;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  color: $grey-800;
+  font-weight: $bold-font-weight;
+}
+
+.tto-round-hole-label {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+  opacity: $medium-opacity;
+}
+
+.tto-round-hole-name {
+  @include gs-font($small-display-font, $bold-font-weight, normal);
+  line-height: 1.1;
+}
+
+.tto-round-hole-paired {
+  margin-top: $medium-pad;
+  opacity: $medium-opacity;
 }
 
 .tto-well {
@@ -274,5 +421,21 @@
   &--ruled {
     padding-bottom: $x-large-pad;
     border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+}
+
+// Empty list inside a section: standard grey well.
+.tto-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 120px 24px;
+  border-radius: 16px;
+  background: #f3f3f3;
+  text-align: center;
+
+  gs-empty-list {
+    align-items: center;
+    text-align: center;
   }
 }

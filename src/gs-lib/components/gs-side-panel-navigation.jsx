@@ -16,7 +16,7 @@ export default function GSSidePanelNavigation(props){
         {leftIcon && <GSButton buttonIcon={leftIcon} onClick={leftButtonClick}></GSButton>}
         
       </div>
-      <div className="header-title">{title}</div>
+      <h1 className="header-title">{title}</h1>
       <div className="right-button">
         {rightIcon && <GSButton buttonIcon={rightIcon} onClick={rightButtonClick}></GSButton>}
         

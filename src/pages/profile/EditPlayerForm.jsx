@@ -1,7 +1,6 @@
 import GSActionBar from '../../gs-lib/components/gs-action-bar'
 import GSFormSection from '../../gs-lib/components/gs-form-section'
 import GSinput from '../../gs-lib/components/gs-input'
-import GSToggle from '../../gs-lib/components/gs-toggle'
 import './EditPlayerForm.scss'
 
 // The Add Player / Edit Player screen (Figma "Composite - Create" / "Composite
@@ -13,7 +12,7 @@ export default function EditPlayerForm({ draft, onChange, isNew }) {
   return (
     <div>
       <GSActionBar
-        type="form-header H3 epf-header"
+        type="form-header H2 epf-header"
         header={isNew ? 'Add Player' : 'Edit Player'}
         pageActions={[{
           actionType: 'toggle',
@@ -56,20 +55,6 @@ export default function EditPlayerForm({ draft, onChange, isNew }) {
             isEditable: true,
             customView: true,
             value: <GSinput placeholder="Phone Number" textValue={draft.phone} onChange={e => onChange({ phone: e.target.value })} />,
-          },
-          {
-            label: 'Text updates',
-            description: 'Get tournament updates by text message.',
-            isEditable: true,
-            customView: true,
-            value: (
-              <GSToggle
-                value={draft.textUpdates}
-                onClick={() => onChange({ textUpdates: !draft.textUpdates })}
-                trueDescription="On"
-                falseDescription="Off"
-              />
-            ),
           },
         ]}
       />

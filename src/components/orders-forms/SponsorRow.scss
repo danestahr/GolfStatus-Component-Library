@@ -36,6 +36,14 @@
   height: 120px;
   border-radius: $medium-radius;
   background: $grey-500;
+  overflow: hidden;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
 }
 
 .spn-row-details {

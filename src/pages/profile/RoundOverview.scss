@@ -1,0 +1,141 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.ro {
+  display: flex;
+  flex-direction: column;
+  color: $grey-800;
+  @include gs-font($small-font, $regular-font-weight, normal);
+  line-height: 1.4;
+
+  h3 {
+    margin: 0;
+    @include gs-font($x-large-font, $bold-font-weight, normal);
+    line-height: 1;
+  }
+}
+
+.ro-bold {
+  font-weight: $bold-font-weight;
+}
+
+// Same header spacing as the Team Overview hero.
+.ro-header {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.ro-section {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+  padding: 56px $x-large-pad;
+}
+
+.ro-player {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: $x-large-pad;
+  border-radius: 16px;
+  background: #f3f3f3;
+}
+
+.ro-player-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: $x-large-pad;
+}
+
+.ro-player-photo {
+  flex: none;
+  width: 82px;
+  height: 82px;
+  box-sizing: border-box;
+  border: 2px solid $grey-100;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.ro-player-info {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ro-player-tags {
+  display: flex;
+  align-items: center;
+  gap: $medium-large-pad;
+}
+
+.ro-pill {
+  padding: $medium-pad $medium-large-pad;
+  border-radius: $huge-radius;
+  background: $green-200;
+  color: $green-800;
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+
+  &--checked-in {
+    display: inline-flex;
+    align-items: center;
+    gap: $medium-pad;
+    background: $cyan-700;
+    color: $white;
+  }
+}
+
+// Score box, after the scorecard list items: big total with to par, a
+// divider, then tees and the out / in nines.
+.ro-score-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: $large-pad $x-large-pad;
+  padding: $x-large-pad;
+  border-radius: $large-radius;
+  background: $white;
+}
+
+.ro-total {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+}
+
+.ro-total-strokes {
+  @include gs-font($x-large-font, $bold-font-weight, normal);
+}
+
+.ro-par {
+  color: rgba($grey-800, 0.7);
+}
+
+.ro-divider {
+  width: 1px;
+  height: 32px;
+  flex: none;
+  background: rgba($black, 0.1);
+}
+
+.ro-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ro-group-label {
+  @include gs-font($xx-small-font, $bold-font-weight, $small-medium-letter-spacing);
+  text-transform: uppercase;
+  color: rgba($grey-800, 0.7);
+}
+
+.ro-group-value {
+  font-weight: $bold-font-weight;
+}

@@ -8,7 +8,13 @@ gs-side-panel-navigation{
   font-weight: $bold-font-weight;
   text-transform: uppercase;
   letter-spacing: 2px;
+  // An h1 (the panel is the page title; page content starts at h2) that keeps
+  // the nav's existing look.
   .header-title{
+    margin: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
     width: 100%;
     text-align: center;
   }

@@ -1,0 +1,119 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+// The card is the size container. Narrow: details, then the teal block
+// (hole stacked over the tee time), then the button. Wide: details on the
+// left; teal block + button on the right.
+.round-card {
+  container-type: inline-size;
+  width: 100%;
+  padding: 36px $x-large-pad;
+  border-radius: 16px;
+  background: #f3f3f3;
+  text-align: left;
+
+  &--tappable {
+    cursor: pointer;
+  }
+}
+
+.round-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+}
+
+.round-card-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.round-card-title {
+  margin: 0;
+  @include gs-font($large-font, $bold-font-weight, normal);
+  line-height: 1.2;
+
+  // H2 on the round page.
+  &:is(h2) {
+    font-size: $x-large-font;
+  }
+}
+
+.round-card-muted {
+  color: rgba($grey-800, 0.7);
+}
+
+.round-card-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.round-card-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: $x-large-pad;
+  border-radius: 8px;
+  background: $cyan-700;
+  color: $white;
+  line-height: 1.4;
+}
+
+.round-card-tile-top {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.round-card-hole {
+  @include gs-font($small-display-font, $bold-font-weight, normal);
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+// Narrow: a horizontal line under the hole. Wide: vertical, beside it.
+.round-card-tile-divider {
+  align-self: stretch;
+  height: 1px;
+  background: rgba($white, 0.3);
+}
+
+.round-card-tile-muted {
+  opacity: 0.7;
+}
+
+.round-card-button gs-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+@container (min-width: 560px) {
+  .round-card-inner {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .round-card-details {
+    flex: 1;
+  }
+
+  .round-card-side {
+    flex: none;
+    width: 379px;
+    max-width: 60%;
+  }
+
+  .round-card-tile-top {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .round-card-tile-divider {
+    width: 1px;
+    height: auto;
+  }
+}

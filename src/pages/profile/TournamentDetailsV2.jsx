@@ -2,6 +2,7 @@ import { faArrowRight, faExternalLinkSquare } from '@fortawesome/free-solid-svg-
 import GSButton from '../../gs-lib/components/gs-button'
 import { formatMoney, STATUS_META, STATUS_TYPE } from '../../components/orders/orderUtils'
 import TeamCard from './TeamCard'
+import { sponsorLogoFor } from '../../data/sponsorImages'
 import './TournamentDetailsV2.scss'
 
 // One summary section: a title, then a grey tile per item (a tournament can
@@ -39,10 +40,13 @@ function SummaryTile({ onOpen, children }) {
 // Concept 2 of the profile's tournament detail overview (Figma "Tournaments
 // (Profile)" → Page): a short summary of each thing the person owns in the
 // tournament — team, sponsor, order — each with an arrow to its full screen.
-export default function TournamentDetailsV2({ tournament, details, onOpenTeam, onOpenSponsor, onOpenOrder }) {
+export default function TournamentDetailsV2({ tournament, details, onOpenTeam, onOpenSponsor, onOpenOrder, onManage }) {
   const { orders } = details
   const eventSiteUrl = `https://events.golfstatus.dev/${tournament.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
     const { teams, sponsors } = details
+  // A section the person has nothing in is left out, unless the tournament
+  // asks to show its empty states.
+  const show = list => list.length > 0
 
   return (
     <div className="tdv2">
@@ -55,62 +59,79 @@ export default function TournamentDetailsV2({ tournament, details, onOpenTeam, o
         <div className="tdv2-hero">
           <div className="tdv2-hero-info">
             <div>
-              <div className="tdv2-hero-name">{tournament.name}</div>
+              <h2 className="tdv2-hero-name">{tournament.name}</h2>
               <div className="tdv2-muted">{tournament.dates}</div>
             </div>
             <div>
               <div className="tdv2-muted">{tournament.course}</div>
               <div className="tdv2-muted">{tournament.location}</div>
             </div>
-            <div className="tdv2-site-button">
-              <GSButton
-                title="Event Site"
-                type="light-grey"
-                rightIcon={faExternalLinkSquare}
-                isFocusable
-                onClick={() => window.open(eventSiteUrl, '_blank', 'noopener')}
-              />
+            <div className="tdv2-hero-buttons">
+              {/* Playing + managing: Manage Tournament replaces the Event Site button. */}
+              {!tournament.roles?.includes('managing') && (
+                <div className="tdv2-site-button">
+                  <GSButton
+                    title="Event Site"
+                    type="light-grey"
+                    rightIcon={faExternalLinkSquare}
+                    isFocusable
+                    onClick={() => window.open(eventSiteUrl, '_blank', 'noopener')}
+                  />
+                </div>
+              )}
+              {tournament.roles?.includes('managing') && (
+                <div className="tdv2-site-button">
+                  <GSButton title="Manage Tournament" type="black" rightIcon={faExternalLinkSquare} isFocusable onClick={onManage} />
+                </div>
+              )}
             </div>
           </div>
           <div className="tdv2-hero-images">
             <div className="tdv2-hero-image">{tournament.image && <img src={tournament.image} alt="" />}</div>
-            <div className="tdv2-hero-image" />
+            <div className="tdv2-hero-image">
+              {sponsorLogoFor(tournament.id ?? tournament.name) && <img src={sponsorLogoFor(tournament.id ?? tournament.name)} alt="" />}
+            </div>
           </div>
         </div>
       </div>
 
-      <SummarySection title={teams.length > 1 ? 'My Teams' : 'My Team'}>
+      {show(teams) && <SummarySection title={teams.length > 1 ? 'My Teams' : 'My Team'}>
         {teams.map(({ id, team, players }) => (
           <TeamCard
             key={id}
             team={team}
             players={players}
+            hideCode
+            codePill
+            nameAs="h4"
             onOpen={() => onOpenTeam({ id })}
             actions={<GSButton buttonIcon={faArrowRight} type="light-grey icon" isFocusable onClick={() => onOpenTeam({ id })} />}
           />
         ))}
-      </SummarySection>
+      </SummarySection>}
 
-
-      <SummarySection title={sponsors.length > 1 ? 'My Sponsorships' : 'My Sponsorship'}>
+      {show(sponsors) && <SummarySection title={sponsors.length > 1 ? 'My Sponsorships' : 'My Sponsorship'}>
         {sponsors.map(sponsor => (
           <SummaryTile key={sponsor.id ?? sponsor.name} onOpen={() => onOpenSponsor(sponsor)}>
-            <div className="tdv2-sponsor-image" />
+            <div className="tdv2-sponsor-image">{sponsor.image && <img src={sponsor.image} alt="" />}</div>
             <div>
-              <div className="tdv2-title">{sponsor.name}</div>
+              <h4 className="tdv2-title">{sponsor.name}</h4>
               <div className="tdv2-muted">Sponsor Website</div>
             </div>
           </SummaryTile>
         ))}
-      </SummarySection>
+      </SummarySection>}
 
-      <SummarySection title={orders.length > 1 ? 'My Orders' : 'My Order'}>
+      {show(orders) && <SummarySection title={orders.length > 1 ? 'My Orders' : 'My Order'}>
         {orders.map(order => {
-          const orderStatus = STATUS_META[order.status]
+          // Same as the order page: an invoice or pay-at-course order that
+          // hasn't been paid reads "Unpaid", not "Pending".
+          const awaitingPayment = order.status === 'pending' && ['Invoice', 'Pay at Course'].includes(order.paymentType)
+          const orderStatus = awaitingPayment ? { label: 'Unpaid', className: 'warning' } : STATUS_META[order.status]
           return (
             <SummaryTile key={order.id} onOpen={() => onOpenOrder(order)}>
               <div>
-                <div className="tdv2-title">${formatMoney(order.amount)}</div>
+                <h4 className="tdv2-title">${formatMoney(order.amount)}</h4>
                 <div className="tdv2-muted">{order.dateTime}</div>
               </div>
               <div className="tdv2-muted">{order.packages.join(', ')}</div>
@@ -118,7 +139,7 @@ export default function TournamentDetailsV2({ tournament, details, onOpenTeam, o
             </SummaryTile>
           )
         })}
-      </SummarySection>
+      </SummarySection>}
     </div>
   )
 }

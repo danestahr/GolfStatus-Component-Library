@@ -50,7 +50,8 @@
 }
 
 .tod-amount {
-  @include gs-font($large-font, $bold-font-weight, normal);
+  margin: 0;
+  @include gs-font($x-large-font, $bold-font-weight, normal);
   line-height: 1.2;
 }
 
@@ -184,3 +185,4 @@
 .tod-total .tod-muted {
   font-weight: $regular-font-weight;
 }
+

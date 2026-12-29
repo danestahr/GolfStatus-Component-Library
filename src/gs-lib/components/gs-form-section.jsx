@@ -17,6 +17,7 @@ import GSItemList from "./gs-item-list";
 export default function GSFormSection(props) {
   const {
     title,
+    titleType,
     sectionActions,
     fields,
     extras,
@@ -27,6 +28,7 @@ export default function GSFormSection(props) {
       {title && (
         <GSActionBar
           header={title}
+          type={titleType}
           pageActions={sectionActions}
         ></GSActionBar>
       )}

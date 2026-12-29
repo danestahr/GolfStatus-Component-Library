@@ -60,6 +60,7 @@ import { nodeStylesCss } from '../../data/eventSiteNodeStyles.js'
 import golfstatusLogo from '../../assets/GS_Logo.svg'
 import avatarSample from '../../assets/avatar-sample.png'
 import poweredByGolfstatus from '../../assets/powered-by-golfstatus.jpg'
+import { sponsorLogoFor } from '../../data/sponsorImages'
 import sponsorImagePending from '../../assets/sponsor-image-pending-2-1.jpg'
 import golfstatusAppGif from '../../assets/GolfStatusApp.gif'
 import appleDownload from '../../assets/AppleDownload.png'
@@ -547,7 +548,7 @@ export default function EventWebsitePage() {
                 <div className="es-sidebar-card">
                   <img className="es-sidebar-card-image" src={poweredByGolfstatus} alt="Event Powered By GolfStatus" />
                 </div>
-                <GSImage src={sponsorImagePending} style={{ width: '100%', height: 240 }} />
+                <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorLogoFor('sidebar', sponsorImagePending)} alt="Technology Sponsor" />
               </div>
             }
           />,
@@ -616,7 +617,7 @@ export default function EventWebsitePage() {
                       <GSImage
                         ratio="wide"
                         style={{ width: '100%', aspectRatio: '2 / 1' }}
-                        src={sponsorImagePending}
+                        src={sponsorLogoFor(sponsor.sponsorName, sponsorImagePending)}
                         alt={sponsor.sponsorName}
                       />
                     }
@@ -643,7 +644,7 @@ export default function EventWebsitePage() {
                   items={group.sponsors}
                   listItem={sponsor => (
                     <div className="es-sponsor-tile" style={{ width: '100%' }}>
-                      <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorImagePending} alt={sponsor.sponsorName} />
+                      <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorLogoFor(sponsor.sponsorName, sponsorImagePending)} alt={sponsor.sponsorName} />
                       <GSActionBar
                         type="H5"
                         header={sponsor.sponsorName}
@@ -662,7 +663,7 @@ export default function EventWebsitePage() {
               listStyle={{ display: 'grid', gridTemplateColumns: 'repeat(6, 1fr)' }}
               items={sponsors}
               listItem={sponsor => (
-                <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorImagePending} alt={sponsor.sponsorName} />
+                <GSImage ratio="wide" style={{ width: '100%', aspectRatio: '2 / 1' }} src={sponsorLogoFor(sponsor.sponsorName, sponsorImagePending)} alt={sponsor.sponsorName} />
               )}
             />
           </div>,

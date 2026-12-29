@@ -11,7 +11,7 @@ export default function RemovePlayerConfirm({ player }) {
     <div>
       <div className="rpc-header">
         <FontAwesomeIcon icon={faCircleExclamation} />
-        <h3>Remove Player</h3>
+        <h2>Remove Player</h2>
       </div>
       <div className="rpc-body">
         <p>Are you sure you want to delete this player?</p>

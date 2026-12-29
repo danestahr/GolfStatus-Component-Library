@@ -1,4 +1,5 @@
 import { faChevronRight, faCog, faEye } from '@fortawesome/free-solid-svg-icons'
+import { useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import avatar from '../../assets/profile/avatar.png'
 import checkInAvatar from '../../assets/avatar-sample.png'
@@ -49,6 +50,7 @@ function SectionHeader({ title, onViewAll }) {
 // /profile — the signed-in person's home: hero, then Apps, Scorecards and
 // Check Ins previews, each linking out to its full page.
 export default function ProfileOverviewPage() {
+  const navigate = useNavigate()
   return (
     <ProfileShell activeId="overview">
       <div className="po-hero">
@@ -57,7 +59,7 @@ export default function ProfileOverviewPage() {
           <div className="po-hero-name">First Last</div>
           <div className="po-hero-email">firstlast@gmail.com</div>
         </div>
-        <button type="button" className="po-hero-settings" aria-label="Settings">
+        <button type="button" className="po-hero-settings" aria-label="Settings" onClick={() => navigate('/account-settings')}>
           <FontAwesomeIcon icon={faCog} />
         </button>
       </div>

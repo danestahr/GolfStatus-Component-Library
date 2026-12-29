@@ -13,6 +13,7 @@ gs-empty-list {
       max-width: $max-text-width;
     }
     .empty-detail {
+      text-align: center;
       @include gs-font($small-font, $regular-font-weight, inherit);
       opacity: 0.7;
       max-width: $max-text-width;

@@ -117,6 +117,8 @@ export default class GSinput extends Component {
       min, 
       max,
       name,
+      autoComplete,
+      inputMode,
       ...rest
     } = this.props;
     if (type == "text-area") {
@@ -141,6 +143,8 @@ export default class GSinput extends Component {
       <input
         name={name}
         type={type}
+        autoComplete={autoComplete}
+        inputMode={inputMode}
         pattern={pattern}
         value={
           textValue
