@@ -1,10 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 import GSFormSection from '../../../gs-lib/components/gs-form-section'
+import { formatAppCode, formatRecoveryCode } from '../../../data/twoFactorService'
 
 // One code input. `clearable` marks it required and adds a clear button. `attempt` counts failed tries: each one remounts the field so
 // GSField shows the error straight away, then focus returns to the input.
-export default function CodeField({ label, value, onChange, onSubmit, error, attempt, clearable, placeholder }) {
+export default function CodeField({ label, value, onChange, onSubmit, error, attempt, clearable, placeholder, recovery }) {
   const ref = useRef(null)
   useEffect(() => {
     if (attempt) ref.current?.querySelector('input')?.focus()
@@ -31,10 +32,8 @@ export default function CodeField({ label, value, onChange, onSubmit, error, att
             rightButtonProps: value ? { isFocusable: true } : undefined,
           }),
           type: 'text',
-          inputMode: 'numeric',
-          autoComplete: 'one-time-code',
-          // Digits only, so a pasted "123 456" works
-          onChange: e => onChange(e.target.value.replace(/\D/g, '').slice(0, 6)),
+          ...(recovery ? { autoComplete: 'off' } : { inputMode: 'numeric', autoComplete: 'one-time-code' }),
+          onChange: e => onChange((recovery ? formatRecoveryCode : formatAppCode)(e.target.value)),
           onSubmit,
           showInitialError: attempt > 0,
           validation: { isValid: () => !error, invalidLabel: error },

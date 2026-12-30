@@ -4,7 +4,7 @@ import GSButton from '../../gs-lib/components/gs-button'
 import GSActionBar from '../../gs-lib/components/gs-action-bar'
 import ProfileShell from './ProfileShell.jsx'
 import TwoFactorPanel from './two-factor/TwoFactorPanel.jsx'
-import { getStatus } from '../../data/twoFactorService'
+import { getStatus, peekStatus } from '../../data/twoFactorService'
 import { COPY } from '../../data/twoFactorCopy'
 import './ProfileSettingsPage.scss'
 
@@ -19,7 +19,7 @@ const SETTINGS = [
 // /account-settings — "Settings & Preferences": a list of account areas,
 // each a full-width row with a trailing chevron button.
 export default function ProfileSettingsPage() {
-  const [twoFactorStatus, setTwoFactorStatus] = useState(null)
+  const [twoFactorStatus, setTwoFactorStatus] = useState(peekStatus)
   const [panelOpen, setPanelOpen] = useState(false)
   const listRef = useRef(null)
   const openerRef = useRef(null)

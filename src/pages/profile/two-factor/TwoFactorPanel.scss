@@ -62,12 +62,14 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 20px; // 36px above the codes
-  padding: 12px;
+  padding: $x-large-pad;
   border-radius: 8px;
   background: $orange-50;
-  font-size: 12px;
+  font-size: 14px;
 
   svg {
+    flex-shrink: 0;
+    font-size: 16px;
     color: $orange-400;
   }
 
@@ -174,7 +176,7 @@
   }
 
   &--on .head svg {
-    color: $green;
+    color: $cyan-400;
   }
 }
 
@@ -185,73 +187,85 @@
   line-height: 1.4;
 }
 
-// Step 1: scan the code
+.tfa-state {
+  padding: 56px $x-large-pad;
+
+  gs-empty-list {
+    border-radius: 8px;
+    background: #eee;
+  }
+
+  &--on gs-empty-list {
+    background: $cyan-50;
+  }
+}
+
+// Step 1: scan the code or enter the key, then confirm with the app's code
 .tfa-scan {
   display: flex;
   flex-direction: column;
+  gap: 36px;
   padding: 56px $x-large-pad;
   line-height: 1.4;
   color: $grey-800;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
 
-  p {
+  gs-button {
+    justify-content: center;
     margin: 0;
   }
 
-  .tfa-muted {
-    opacity: 0.7;
+  gs-form-section {
+    padding: 0;
   }
 }
 
-.tfa-scan-columns {
+// The QR code and key share a card
+.tfa-setup-card {
   display: flex;
   align-items: stretch;
   gap: 36px;
+  padding: 36px;
+  border-radius: 8px;
+  background: $grey-50;
 
   @include large-phone() {
     flex-direction: column;
   }
 }
 
-.tfa-scan-column {
-  display: flex;
-  flex-direction: column;
-  gap: $x-large-pad;
-  flex: 1;
-  min-width: 0;
-}
-
-.tfa-scan-apps {
-  justify-content: center;
-}
-
 .tfa-scan-divider {
   display: flex;
   width: 1px;
 
+  // Stacked, there's no QR code to separate
   @include large-phone() {
-    width: 100%;
-    height: 1px;
+    display: none;
   }
 }
 
-.tfa-qr-card {
+// Opening an app or copying the key, beside the QR code
+.tfa-scan-options {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 36px;
+  min-width: 0;
+}
+
+.tfa-qr-group,
+.tfa-open-app,
+.tfa-key {
   display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 12px;
-  padding: 36px;
-  border-radius: 8px;
-  background: $grey-800;
-  color: $white;
+  min-width: 0;
+}
 
-  .tfa-qr-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    opacity: 0.7;
-  }
+.tfa-qr-group {
+  flex: 0 1 240px;
+  align-items: center;
 
   .tfa-qr {
     width: 240px;
@@ -259,22 +273,20 @@
     aspect-ratio: 1;
     border-radius: 8px;
   }
+
+  // A phone can't scan its own screen
+  @include large-phone() {
+    display: none;
+  }
 }
 
-.tfa-key-card {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  border-radius: 8px;
-  background: $grey-50;
-  font-size: 12px;
-
-  .tfa-key-text {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+.tfa-overline {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  text-align: center;
+  text-transform: uppercase;
+  opacity: 0.7;
 }
 
 .tfa-app {
@@ -346,10 +358,25 @@
   }
 }
 
+// The verification email and the code it holds share one section
+.tfa-identity--verify {
+  gap: 36px;
+
+  gs-form-section {
+    padding: 0;
+  }
+}
+
+.tfa-identity-sent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
 .tfa-profile {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 24px;
   padding: $x-large-pad;
   border: 1px solid $grey-200;
   border-radius: 8px;
@@ -368,13 +395,10 @@
     margin: 0;
   }
 
+  // Phones keep just the paper plane
   @include large-phone() {
-    flex-direction: column;
-    align-items: flex-start;
-
-    gs-button {
-      align-self: stretch;
-      justify-content: center;
+    gs-button .button-title {
+      display: none;
     }
   }
 }
@@ -383,8 +407,35 @@
   display: flex;
   flex: 1;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
   min-width: 0;
   overflow-wrap: anywhere;
+
+  > div {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+// What an authenticator app is
+.tfa-learn {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 56px $x-large-pad;
+  border-bottom: 1px solid #eee;
+  font-size: 14px;
+  line-height: 1.4;
+  color: $grey-800;
+
+  p {
+    margin: 0;
+  }
+
+  .tfa-muted {
+    opacity: 0.7;
+  }
 }
 
 // One app's download page
@@ -548,4 +599,58 @@
   gs-form-section {
     padding: 0;
   }
+}
+
+// Manage what's set up, above the status message
+.tfa-settings {
+  padding: $large-pad $x-large-pad 0;
+}
+
+.tfa-setting {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid #eee;
+
+  > div {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.4;
+
+    span {
+      font-size: 12px;
+      opacity: 0.7;
+    }
+  }
+
+  gs-button {
+    flex-shrink: 0;
+    margin: 0;
+  }
+}
+
+.tfa-settings ~ gs-empty-list {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+
+.tfa-prompt {
+  line-height: 1.4;
+  opacity: 0.7;
+}
+
+.tfa-link {
+  margin-top: 12px;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: #00767c;
+  text-decoration: underline;
+  cursor: pointer;
 }

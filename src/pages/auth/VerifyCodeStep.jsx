@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import GSFormSection from '../../gs-lib/components/gs-form-section.jsx'
 import GSButton from '../../gs-lib/components/gs-button.jsx'
-import { verifySignInCode, useRecoveryCode as redeemRecoveryCode } from '../../data/twoFactorService'
+import GSToggle from '../../gs-lib/components/gs-toggle.jsx'
+import {
+  verifySignInCode, useRecoveryCode as redeemRecoveryCode, trustDevice, formatAppCode, formatRecoveryCode, TRUST_DAYS,
+} from '../../data/twoFactorService'
 import { COPY } from '../../data/twoFactorCopy'
 
 // The two ways to verify. Each links to the other.
@@ -13,21 +16,19 @@ const MODES = {
     label: 'Authentication Code',
     placeholder: '000000',
     length: 6,
-    // Digits only, so a pasted "123 456" works
-    format: text => text.replace(/\D/g, '').slice(0, 6),
+    format: formatAppCode,
     check: verifySignInCode,
     error: COPY.badCode,
     input: { inputMode: 'numeric', autoComplete: 'one-time-code' },
   },
   recovery: {
     intro: 'Enter a single-use recovery code or ',
-    switchLabel: 'the six-digit code from your two-factor authentication app.',
+    switchLabel: 'the authentication app’s code.',
     other: 'app',
     label: 'Recovery Code',
     placeholder: '0000-0000-0000',
     length: 14,
-    // Adds the dashes, so a code can be typed or pasted with or without them
-    format: text => (text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12).match(/.{1,4}/g) ?? []).join('-'),
+    format: formatRecoveryCode,
     check: redeemRecoveryCode,
     error: COPY.badRecoveryCode,
     input: { autoComplete: 'off' },
@@ -40,6 +41,7 @@ export default function VerifyCodeStep({ onVerified }) {
   const [mode, setMode] = useState('app')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
+  const [trust, setTrust] = useState(false)
   // Counts failed tries: each one remounts the field so GSField shows the
   // error straight away.
   const [attempt, setAttempt] = useState(0)
@@ -63,6 +65,7 @@ export default function VerifyCodeStep({ onVerified }) {
     if (!ready || busy) return
     setBusy(true)
     const { ok } = await current.check(code)
+    if (ok && trust) await trustDevice()
     setBusy(false)
     if (ok) return onVerified()
     setError(current.error)
@@ -95,6 +98,16 @@ export default function VerifyCodeStep({ onVerified }) {
             showInitialError: attempt > 0,
             validation: { isValid: () => !error, invalidLabel: error },
           }]}
+        />
+      </div>
+
+      <div className="si-trust">
+        <GSToggle
+          label={`Trust this device for ${TRUST_DAYS} days`}
+          value={trust}
+          onClick={() => setTrust(v => !v)}
+          trueDescription="Yes"
+          falseDescription="No"
         />
       </div>
 

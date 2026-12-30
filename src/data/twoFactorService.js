@@ -13,7 +13,13 @@ const DELAY = 600
 const EMAIL_CODE = '123456'
 const ISSUER = 'GolfStatus'
 const STORAGE_KEY = 'gs-two-factor-account'
-const OFF = { enabled: false, enabledAt: null, secret: null, usedStep: 0, recoveryCodes: [] }
+const OFF = { enabled: false, enabledAt: null, secret: null, usedStep: 0, recoveryCodes: [], trustedUntil: null }
+export const TRUST_DAYS = 30
+
+// Keeps only what each kind of code can hold, so pasted spaces and missing
+// dashes are fine
+export const formatAppCode = text => text.replace(/\D/g, '').slice(0, 6)
+export const formatRecoveryCode = text => (text.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12).match(/.{1,4}/g) ?? []).join('-')
 
 let account = JSON.parse(localStorage.getItem(STORAGE_KEY)) ?? OFF
 const save = changes => {
@@ -40,46 +46,81 @@ const qrImage = text => {
   return qr.createDataURL(8, 16)
 }
 
-export const getStatus = () => later({ enabled: account.enabled, enabledAt: account.enabledAt })
+// The status as last saved on this device, with no wait, so screens can draw
+// it on first paint. With a real API this would be the cached last response.
+export const peekStatus = () => ({
+  enabled: account.enabled,
+  enabledAt: account.enabledAt,
+  recoveryCodesLeft: account.recoveryCodes.length,
+  trustedUntil: account.trustedUntil > Date.now() ? account.trustedUntil : null,
+})
+export const getStatus = () => later(peekStatus())
+
+// "Trust this device": sign-in skips the code until this runs out. A real
+// service would set a secure cookie on the device instead.
+export const trustDevice = () => {
+  save({ trustedUntil: Date.now() + TRUST_DAYS * 24 * 60 * 60 * 1000 })
+  return later({ ok: true })
+}
+export const forgetDevice = () => {
+  save({ trustedUntil: null })
+  return later({ ok: true })
+}
 
 // Identity check before setup.
 // Slower than the rest so the buttons' loading state can be seen.
 export const sendIdentityEmail = () => later({ ok: true }, 1200)
 export const confirmIdentity = code => later({ ok: code === EMAIL_CODE }, 1200)
 
-// The app code asked for after the password, once two-factor is on
-export const verifySignInCode = async code => {
+// Checks a current app code and marks it used
+const spendAppCode = async code => {
   const step = account.enabled ? await matchStep(account.secret, code, account.usedStep) : null
   if (step !== null) save({ usedStep: step })
-  return later({ ok: step !== null })
+  return step !== null
 }
 
-// Signs in with a recovery code instead. Each one works once.
-export const useRecoveryCode = code => {
-  if (!account.recoveryCodes.includes(code)) return later({ ok: false })
+// Each recovery code works once
+const spendRecoveryCode = code => {
+  if (!account.recoveryCodes.includes(code)) return false
   save({ recoveryCodes: account.recoveryCodes.filter(c => c !== code) })
-  return later({ ok: true })
+  return true
+}
+
+// The app code asked for after the password, once two-factor is on
+export const verifySignInCode = async code => later({ ok: await spendAppCode(code) })
+export const useRecoveryCode = code => later({ ok: spendRecoveryCode(code) })
+
+// Proof of ownership before changing the app or turning two-factor off. A
+// recovery code counts, so a lost phone doesn't lock the settings.
+export const confirmOwner = async code => later({ ok: await spendAppCode(code) || spendRecoveryCode(code) })
+
+// Replaces the whole set, so the old codes stop working
+export const regenerateRecoveryCodes = async code => {
+  if (!await spendAppCode(code)) return later({ ok: false })
+  const recoveryCodes = newRecoveryCodes()
+  save({ recoveryCodes })
+  return later({ ok: true, recoveryCodes: [...recoveryCodes] })
 }
 
 export const startSetup = () => {
   pendingSecret = newSecret()
-  return later({ qrImage: qrImage(otpauthUri(pendingSecret, PROFILE.email, ISSUER, logoUrl())), manualCode: pendingSecret })
+  const uri = otpauthUri(pendingSecret, PROFILE.email, ISSUER, logoUrl())
+  return later({ uri, qrImage: qrImage(uri), manualCode: pendingSecret })
 }
 
-// Two-factor turns on here, as soon as the setup code is accepted.
+// Two-factor turns on here, as soon as the setup code is accepted. When
+// changing apps, the old one keeps working until this point.
 export const verifySetupCode = async code => {
   const step = pendingSecret ? await matchStep(pendingSecret, code) : null
   if (step === null) return later({ ok: false })
   const recoveryCodes = newRecoveryCodes()
-  save({ enabled: true, enabledAt: new Date().toISOString(), secret: pendingSecret, usedStep: step, recoveryCodes })
+  save({ enabled: true, enabledAt: new Date().toISOString(), secret: pendingSecret, usedStep: step, recoveryCodes, trustedUntil: null })
   pendingSecret = null
   return later({ ok: true, recoveryCodes: [...recoveryCodes] })
 }
 
-// Takes a current app code, like signing in does
 export const disable = async code => {
-  const step = account.enabled ? await matchStep(account.secret, code, account.usedStep) : null
-  if (step === null) return later({ ok: false })
-  save(OFF)
-  return later({ ok: true })
+  const { ok } = await confirmOwner(code)
+  if (ok) save(OFF)
+  return { ok }
 }

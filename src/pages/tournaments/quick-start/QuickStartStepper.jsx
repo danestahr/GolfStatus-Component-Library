@@ -40,7 +40,9 @@ export default function QuickStartStepper({ activeId, enabledIds, doneIds = [], 
             aria-disabled={state === 'disabled' ? true : undefined}
           >
             {state === 'available' || state === 'disabled' ? <span className="qs-step-dot" /> : <FontAwesomeIcon icon={state === 'active' ? faPen : faCircleCheck} />}
-            <span className="qs-step-label">{stage.label}</span>
+            <span className="qs-step-label">
+              {stage.smallLabel ? <><span className="qs-step-label-wide">{stage.label}</span><span className="qs-step-label-small">{stage.smallLabel}</span></> : stage.label}
+            </span>
           </div>
         )
       })}

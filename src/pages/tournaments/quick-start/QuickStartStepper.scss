@@ -65,3 +65,18 @@
     }
   }
 }
+
+// A stage may carry a different label for small screens
+.qs-step-label-small {
+  display: none;
+}
+
+@include large-phone {
+  .qs-step-label-wide {
+    display: none;
+  }
+
+  .qs-step-label-small {
+    display: inline;
+  }
+}

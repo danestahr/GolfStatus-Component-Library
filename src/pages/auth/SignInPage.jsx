@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
-import { faEye, faEyeSlash, faScrewdriverWrench, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
+import { faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons'
 import GSFormSection from '../../gs-lib/components/gs-form-section.jsx'
 import GSButton from '../../gs-lib/components/gs-button.jsx'
 import { getStatus } from '../../data/twoFactorService'
@@ -18,7 +18,6 @@ export default function SignInPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
-  const [showNotice, setShowNotice] = useState(true)
   const [verifying, setVerifying] = useState(false)
   const [busy, setBusy] = useState(false)
   const canSubmit = email.trim() !== '' && password !== ''
@@ -26,9 +25,9 @@ export default function SignInPage() {
   const signIn = async () => {
     if (!canSubmit || busy) return
     setBusy(true)
-    const { enabled } = await getStatus()
+    const { enabled, trustedUntil } = await getStatus()
     setBusy(false)
-    if (enabled) setVerifying(true)
+    if (enabled && !trustedUntil) setVerifying(true)
     else navigate('/profile')
   }
 
@@ -38,14 +37,6 @@ export default function SignInPage() {
         <img src={logo} alt="" />
         <span>GolfStatus</span>
       </header>
-
-      {!verifying && showNotice && (
-        <div className="si-notice">
-          <FontAwesomeIcon icon={faScrewdriverWrench} className="si-notice-icon" />
-          <p>GolfStatus will be closed December 31–January 1. You may still contact us at support@golfstatus.com during this time, and we’ll respond to your inquiries upon our return.</p>
-          <GSButton type="transparent icon" buttonIcon={faCircleXmark} title="Dismiss notice" isFocusable onClick={() => setShowNotice(false)} />
-        </div>
-      )}
 
       {verifying ? <VerifyCodeStep onVerified={() => navigate('/profile')} /> : <div className="si-content">
         <h1>Sign In</h1>
@@ -89,7 +80,7 @@ export default function SignInPage() {
 
         <div className="si-social">
           <span>Continue with</span>
-          <GSButton type="light-grey icon" buttonIcon={faApple} title="Continue with Apple" isFocusable />
+          <GSButton type="white icon" buttonIcon={faApple} title="Continue with Apple" isFocusable />
         </div>
       </div>}
     </div>

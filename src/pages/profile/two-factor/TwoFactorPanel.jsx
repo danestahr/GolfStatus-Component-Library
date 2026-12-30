@@ -3,6 +3,7 @@ import { faCheck, faCircleExclamation, faQrcode, faUserShield } from '@fortaweso
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import AppSidePanel from '../../../components/AppSidePanel'
 import GSActionBar from '../../../gs-lib/components/gs-action-bar'
+import GSButton from '../../../gs-lib/components/gs-button'
 import GSEmptyList from '../../../gs-lib/components/gs-empty-list'
 import GSItemInfo from '../../../gs-lib/components/gs-item-info'
 import GSPageBanner from '../../../gs-lib/components/gs-page-banner'
@@ -14,6 +15,7 @@ import * as twoFactor from '../../../data/twoFactorService'
 import { COPY, PROFILE } from '../../../data/twoFactorCopy'
 import CodeField from './CodeField.jsx'
 import IdentityStep from './IdentityStep.jsx'
+import LearnMore from './LearnMore.jsx'
 import RecoveryCodes from './RecoveryCodes.jsx'
 import ScanStep from './ScanStep.jsx'
 import AppDownload from './AppDownload.jsx'
@@ -23,8 +25,11 @@ import './TwoFactorPanel.scss'
 const emptyEntry = { code: '', error: '', attempt: 0 }
 
 // One side panel that swaps screens:
-//   status -> identity -> scan -> verify -> codes -> status   (setup)
+//   status -> learn -> app                                     (about the apps)
+//   status -> identity -> scan -> codes -> status   (setup)
 //   status -> disable                                          (turn off)
+//   status -> confirm -> scan -> codes -> status     (change app)
+//   status -> confirm -> codes -> status                       (new codes)
 export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange }) {
   const [screen, setScreen] = useState('status')
   const [busy, setBusy] = useState(false)
@@ -37,6 +42,11 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   const [emailSent, setEmailSent] = useState(false)
   const [sending, setSending] = useState(false)
   const [app, setApp] = useState(null)
+  // What the confirm screen is for: 'change' or 'regenerate'
+  const [purpose, setPurpose] = useState('change')
+  const [recovery, setRecovery] = useState(false)
+  // True when the codes screen shows a new set rather than the end of setup
+  const [regenerated, setRegenerated] = useState(false)
   const contentRef = useRef(null)
   const panelRef = useRef(null)
   // Bumped on every screen change, so a slow reply can't move a screen the
@@ -50,6 +60,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     setSending(false)
     setEntry(emptyEntry)
     setCopied('')
+    setRecovery(false)
   }
 
   useEffect(() => {
@@ -68,16 +79,16 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     if (isOpen) contentRef.current?.focus({ preventScroll: true })
   }, [isOpen, screen])
 
-  // The send button disappears once the email goes, so move to the code input.
+  // Once the email has gone, move to the code input.
   useEffect(() => {
     if (emailSent && screen === 'identity') contentRef.current?.querySelector('input')?.focus()
   }, [emailSent])
 
-  // Leaves the current screen: verify steps back to the QR code, any other
-  // sub-screen returns to status, and status closes.
+  // Leaves the current screen: an app's download page goes back to the list of
+  // apps, any other sub-screen returns to status, and status closes.
   const leave = () => {
     if (screen === 'status') onClose()
-    else if (screen === 'verify' || screen === 'app') go('scan')
+    else if (screen === 'app') go('learn')
     else go('status')
   }
 
@@ -104,22 +115,32 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     setAnnouncement(message)
   }
 
-  const showCodes = newOnes => {
+  const showCodes = (newOnes, isRegenerated = false) => {
     setCodes(newOnes)
+    setRegenerated(isRegenerated)
     go('codes')
-    setAnnouncement(`Step 3 of 3: ${COPY.recoveryTitle}`)
+    setAnnouncement(isRegenerated ? COPY.recoveryTitle : `Step 3 of 3: ${COPY.recoveryTitle}`)
   }
 
-  const startIdentity = () => {
-    setEmailSent(false)
+  const startConfirm = next => {
+    setPurpose(next)
     setTurnedOff(false)
-    go('identity')
-    setAnnouncement(COPY.identityHeading)
+    go('confirm')
+    setAnnouncement(next === 'change' ? COPY.changeHeading : COPY.regenerateHeading)
+  }
+
+  const forgetDevice = () => run(twoFactor.forgetDevice(), () => {
+    setBusy(false)
+    setAnnouncement(COPY.deviceForgotten)
+  })
+
+  const switchCodeKind = () => {
+    setRecovery(v => !v)
+    setEntry(emptyEntry)
   }
 
   // Also used to resend
   const sendEmail = () => {
-    if (busy) return
     setEntry(emptyEntry)
     setSending(true)
     run(twoFactor.sendIdentityEmail(), () => {
@@ -127,6 +148,21 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       setEmailSent(true)
       setAnnouncement(COPY.emailSent)
     })
+  }
+
+  // The email goes as soon as setup is started
+  const startIdentity = () => {
+    setEmailSent(false)
+    setTurnedOff(false)
+    go('identity')
+    setAnnouncement(`Step 1 of 3: ${COPY.identityHeading}`)
+    sendEmail()
+  }
+
+  const startLearn = () => {
+    setTurnedOff(false)
+    go('learn')
+    setAnnouncement(COPY.whatHeading)
   }
 
   const startDisable = () => {
@@ -138,31 +174,30 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     setSetup(null)
     setTurnedOff(false)
     go('scan')
-    setAnnouncement(`Step 1 of 3: ${COPY.scanHeading}`)
+    setAnnouncement(`Step 2 of 3: ${COPY.setupHeading}`)
     run(twoFactor.startSetup(), setSetup)
   }
 
-  const entryReady = entry.code.length === 6
+  const entryReady = entry.code.length === (recovery ? 14 : 6)
 
   const submit = () => {
     if (!entryReady || busy) return
     if (screen === 'identity') {
       run(twoFactor.confirmIdentity(entry.code), r => (r.ok ? startSetup() : fail(COPY.badEmailCode)))
-    } else if (screen === 'verify') {
+    } else if (screen === 'scan') {
       run(twoFactor.verifySetupCode(entry.code), r => (r.ok ? showCodes(r.recoveryCodes) : fail(COPY.badCode)))
+    } else if (screen === 'confirm' && purpose === 'regenerate') {
+      run(twoFactor.regenerateRecoveryCodes(entry.code), r => (r.ok ? showCodes(r.recoveryCodes, true) : fail(COPY.badCode)))
+    } else if (screen === 'confirm') {
+      run(twoFactor.confirmOwner(entry.code), r => (r.ok ? startSetup() : fail(recovery ? COPY.badOwnerRecovery : COPY.badCode)))
     } else {
       run(twoFactor.disable(entry.code), r => {
-        if (!r.ok) return fail(COPY.badCode)
+        if (!r.ok) return fail(recovery ? COPY.badOwnerRecovery : COPY.badCode)
         go('status')
         setTurnedOff(true)
         setAnnouncement(COPY.disabledMessage)
       })
     }
-  }
-
-  const goToStep = (next, number, heading) => {
-    go(next)
-    setAnnouncement(`Step ${number} of 3: ${heading}`)
   }
 
   const copy = async (what, text) => {
@@ -201,6 +236,36 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     />
   )
 
+  // A code from the app, or a recovery code if the phone is gone
+  const ownerField = () => (
+    <>
+      <CodeField
+        key={recovery ? 'recovery' : 'app'}
+        recovery={recovery}
+        label={recovery ? COPY.recoveryLabel : COPY.codeLabel}
+        placeholder={recovery ? COPY.recoveryPlaceholder : COPY.codePlaceholder}
+        value={entry.code}
+        error={entry.error}
+        attempt={entry.attempt}
+        onChange={code => setEntry(prev => ({ ...prev, code, error: '' }))}
+        onSubmit={submit}
+      />
+      <button type="button" className="tfa-link" disabled={busy} onClick={switchCodeKind}>
+        {recovery ? COPY.useApp : COPY.useRecovery}
+      </button>
+    </>
+  )
+
+  const settingRow = (title, detail, buttonTitle, onClick) => (
+    <div className="tfa-setting" key={title}>
+      <div>
+        <strong>{title}</strong>
+        <span>{detail}</span>
+      </div>
+      <GSButton type="light-grey" title={buttonTitle} isFocusable onClick={onClick} />
+    </div>
+  )
+
   const stepper = active => {
     const index = COPY.steps.findIndex(s => s.id === active)
     const done = COPY.steps.slice(0, index).map(s => s.id)
@@ -223,46 +288,43 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           <div className={`tfa-header tfa-status-header${status.enabled ? ' tfa-status-header--on' : ''}`}>
             <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faQrcode} />{COPY.title}</>} />
           </div>
-          <GSEmptyList
-            title={status.enabled ? COPY.onHeading : COPY.offHeading}
-            detail={status.enabled ? COPY.onBody : COPY.offBody}
-            actions={status.enabled ? [
-              { title: COPY.disableButton, type: 'light-grey', isFocusable: true, onClick: startDisable },
-            ] : [
-              { title: COPY.enableButton, type: 'black', isFocusable: true, onClick: startIdentity },
-            ]}
-          />
-        </>
-      ),
-    },
-
-    identity: {
-      content: (
-        <>
-          <div className="tfa-header tfa-status-header">
-            <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faUserShield} />{COPY.identityHeading}</>} />
+          {/* Change app, new recovery codes and the trusted device are hidden for now
+          {status.enabled && (
+            <div className="tfa-settings">
+              {settingRow(COPY.appRow, COPY.appRowDetail, COPY.changeApp, () => startConfirm('change'))}
+              {settingRow(COPY.codesRow, COPY.codesLeft(status.recoveryCodesLeft), COPY.newCodes, () => startConfirm('regenerate'))}
+              {status.trustedUntil && settingRow(
+                COPY.deviceRow,
+                COPY.deviceRowDetail(new Date(status.trustedUntil).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })),
+                COPY.forgetDevice,
+                forgetDevice,
+              )}
+            </div>
+          )}
+          */}
+          <div className={`tfa-state${status.enabled ? ' tfa-state--on' : ''}`}>
+            <GSEmptyList
+              title={status.enabled ? COPY.onHeading : COPY.offHeading}
+              detail={status.enabled ? COPY.onBody : COPY.offBody}
+              actions={status.enabled ? [
+                { title: COPY.disableButton, type: 'white', isFocusable: true, onClick: startDisable },
+              ] : [
+                { title: COPY.enableButton, type: 'black', isFocusable: true, onClick: startIdentity },
+                { title: COPY.learnMore, type: 'white', isFocusable: true, onClick: startLearn },
+              ]}
+            />
           </div>
-          <IdentityStep sent={emailSent} sending={sending} onSend={sendEmail}>
-            {codeField(COPY.emailCodeLabel, false, {
-              placeholder: COPY.emailCodeLabel,
-            })}
-          </IdentityStep>
         </>
       ),
-      // The Verify button spins while the code is checked
-      actions: emailSent ? enterActions(COPY.verifyAccount).map((action, i) => (
-        i === 1 ? { ...action, isDisabled: !entryReady, isLoading: busy && !sending } : action
-      )) : undefined,
     },
 
-    scan: {
+    learn: {
       content: (
         <>
-          {stepper('scan')}
           <div className="tfa-header">
-            <GSActionBar type="x-large-pad H3" header={COPY.scanHeading} />
+            <GSActionBar type="x-large-pad H3" header={COPY.whatHeading} />
           </div>
-          <ScanStep setup={setup} copied={copied === 'manual'} onCopyKey={() => copy('manual', setup.manualCode)}
+          <LearnMore
             onSelectApp={selected => {
               setApp(selected)
               go('app')
@@ -271,15 +333,48 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           />
         </>
       ),
-      actions: stepActions({
-        onBack: leave,
-        onContinue: () => goToStep('verify', 2, COPY.verifyHeading),
-        isDisabled: !setup,
-        continueLabel: COPY.continue,
-      }),
+      actions: [{ name: COPY.done, type: 'light-grey', action: () => go('status') }],
     },
 
-    // Opened from step 1; going back keeps the same QR code
+    identity: {
+      content: (
+        <>
+          {stepper('identity')}
+          <div className="tfa-header tfa-status-header">
+            <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faUserShield} />{COPY.identityHeading}</>} />
+          </div>
+          <IdentityStep sending={sending} onResend={() => !busy && sendEmail()}>
+            {codeField(COPY.emailCodeLabel, false, {
+              placeholder: COPY.emailCodeLabel,
+            })}
+          </IdentityStep>
+        </>
+      ),
+      // The Verify button spins while the code is checked
+      actions: enterActions(COPY.verifyAccount).map((action, i) => (
+        i === 1 ? { ...action, isDisabled: !entryReady || sending, isLoading: busy && !sending } : action
+      )),
+    },
+
+    scan: {
+      content: (
+        <>
+          {stepper('scan')}
+          <div className="tfa-header">
+            <GSActionBar type="x-large-pad H3" header={COPY.setupHeading} />
+          </div>
+          <ScanStep setup={setup} copied={copied === 'manual'} onCopyKey={() => copy('manual', setup.manualCode)}>
+            {codeField(COPY.codeLabel, true)}
+          </ScanStep>
+        </>
+      ),
+      // The Continue button spins while the code is checked
+      actions: enterActions(COPY.continue).map((action, i) => (
+        i === 1 ? { ...action, isLoading: busy && !!setup } : action
+      )),
+    },
+
+    // Opened from Learn more
     app: app && {
       content: (
         <>
@@ -289,26 +384,13 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           <AppDownload app={app} />
         </>
       ),
-      actions: [{ name: COPY.done, type: 'light-grey', action: () => go('scan') }],
-    },
-
-    verify: {
-      content: (
-        <>
-          {stepper('verify')}
-          <div className="tfa-header">
-            <GSActionBar type="x-large-pad H3" header={COPY.verifyHeading} />
-          </div>
-          <div className="tfa-verify">{codeField(COPY.codeLabel, true)}</div>
-        </>
-      ),
-      actions: enterActions(COPY.saveContinue),
+      actions: [{ name: COPY.done, type: 'light-grey', action: () => go('learn') }],
     },
 
     codes: {
       content: (
         <>
-          {stepper('codes')}
+          {!regenerated && stepper('codes')}
           <div className="tfa-header">
             <GSActionBar type="x-large-pad H3" header={COPY.recoveryTitle} />
           </div>
@@ -325,6 +407,23 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       }),
     },
 
+    confirm: {
+      content: (
+        <>
+          <div className="tfa-header">
+            <GSActionBar type="x-large-pad H3" header={purpose === 'change' ? COPY.changeHeading : COPY.regenerateHeading} />
+          </div>
+          <div className="tfa-verify">
+            <p className="tfa-prompt">{purpose === 'change' ? COPY.changePrompt : COPY.regeneratePrompt}</p>
+            {purpose === 'change' ? ownerField() : codeField(COPY.codeLabel, false, { placeholder: COPY.codePlaceholder })}
+          </div>
+        </>
+      ),
+      actions: enterActions(purpose === 'change' ? COPY.continue : COPY.generate).map((action, i) => (
+        i === 1 ? { ...action, isDisabled: !entryReady, isLoading: busy } : action
+      )),
+    },
+
     disable: {
       content: (
         <>
@@ -332,7 +431,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
             <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faCircleExclamation} />{COPY.disableHeading}</>} />
           </div>
           <DisableStep>
-            {codeField(COPY.codeLabel, false, { placeholder: COPY.codePlaceholder })}
+            {ownerField()}
           </DisableStep>
         </>
       ),
@@ -358,9 +457,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           onClose={onClose}
           onBack={leave}
           title={screen === 'app' ? COPY.downloadTitle(app.name)
-            : ['identity', 'disable'].includes(screen) ? COPY.identityHeading
+            : screen === 'learn' ? COPY.learnMore
+            : ['confirm', 'disable'].includes(screen) ? COPY.identityHeading
             : screen === 'codes' ? COPY.recoveryTitle
-            : ['scan', 'verify'].includes(screen) ? COPY.setupTitle : COPY.title}
+            : ['identity', 'scan'].includes(screen) ? COPY.setupTitle : COPY.title}
           banner={banner}
           actions={current.actions}
           actionsKey={screen}

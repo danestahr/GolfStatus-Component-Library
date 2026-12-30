@@ -24,24 +24,6 @@
   }
 }
 
-.si-notice {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px;
-  background: #efefef;
-  font-size: 12px;
-
-  p {
-    flex: 1;
-    margin: 0;
-  }
-
-  .si-notice-icon {
-    font-size: 16px;
-  }
-}
-
 .si-content {
   display: flex;
   flex-direction: column;
@@ -101,6 +83,10 @@
     margin-bottom: 24px;
   }
 
+  .si-trust {
+    margin-bottom: 24px;
+  }
+
   > gs-button {
     margin: 0 0 36px;
     justify-content: center;
@@ -115,13 +101,27 @@
   margin-top: 36px;
   padding-top: 36px;
   border-top: 1px solid rgba(190, 190, 190, 0.5);
+
+  // Matches the Apple button on auth.golfstatus.com
+  gs-button {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    border: 1px solid #bfbfbf;
+    border-radius: 14px;
+    color: #000;
+
+    svg {
+      font-size: 21px;
+    }
+  }
 }
 
-// Dark grey text at 70% opacity. Set as a color so the links inside keep full
-// strength; field labels already get 70% from GSField.
-.si-content h1,
+// Dark grey text at 70% opacity, headings excepted. Set as a color so the links
+// inside keep full strength.
 .si-content p,
-.si-notice p,
 .si-social > span {
   color: rgba(35, 35, 35, 0.7);
 }

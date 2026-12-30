@@ -3,30 +3,32 @@ import GSButton from '../../../gs-lib/components/gs-button'
 import { COPY, PROFILE } from '../../../data/twoFactorCopy'
 import avatar from '../../../assets/profile/avatar.png'
 
-// Comes before setup. The profile card stays put; once the email is sent its
-// button becomes "Resend" and the code input (`children`) appears below.
-export default function IdentityStep({ sent, sending, onSend, children }) {
+// Comes before setup: who the email went to, then the code input (`children`).
+export default function IdentityStep({ sending, onResend, children }) {
   return (
-    <>
-      <div className="tfa-identity">
-        <p className="tfa-muted">{sent ? COPY.identitySent(PROFILE.email) : COPY.identityPrompt}</p>
+    <div className="tfa-identity tfa-identity--verify">
+      <div className="tfa-identity-sent">
+        <p className="tfa-muted">{COPY.identitySent(PROFILE.email)}</p>
         <div className="tfa-profile">
-          <img src={avatar} alt="" />
           <div className="tfa-profile-text">
-            <strong>{PROFILE.name}</strong>
-            <span className="tfa-muted">{PROFILE.email}</span>
+            <img src={avatar} alt="" />
+            <div>
+              <strong>{PROFILE.name}</strong>
+              <span className="tfa-muted">{PROFILE.email}</span>
+            </div>
           </div>
           <GSButton
-            type={sent ? 'light-grey' : 'black'}
+            type="light-grey"
             buttonIcon={faPaperPlane}
-            title={sent ? COPY.resend : COPY.sendEmail}
+            title={COPY.resend}
+            ariaLabel={COPY.resend}
             isLoading={sending}
             isFocusable
-            onClick={onSend}
+            onClick={onResend}
           />
         </div>
       </div>
-      {sent && <div className="tfa-verify">{children}</div>}
-    </>
+      {children}
+    </div>
   )
 }
