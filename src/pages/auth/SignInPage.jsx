@@ -25,9 +25,9 @@ export default function SignInPage() {
   const signIn = async () => {
     if (!canSubmit || busy) return
     setBusy(true)
-    const { enabled, trustedUntil } = await getStatus()
+    const { enabled } = await getStatus()
     setBusy(false)
-    if (enabled && !trustedUntil) setVerifying(true)
+    if (enabled) setVerifying(true)
     else navigate('/profile')
   }
 

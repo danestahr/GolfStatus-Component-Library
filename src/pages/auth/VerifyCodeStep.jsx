@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import GSFormSection from '../../gs-lib/components/gs-form-section.jsx'
 import GSButton from '../../gs-lib/components/gs-button.jsx'
-import GSToggle from '../../gs-lib/components/gs-toggle.jsx'
 import {
-  verifySignInCode, useRecoveryCode as redeemRecoveryCode, trustDevice, formatAppCode, formatRecoveryCode, TRUST_DAYS,
+  verifySignInCode, useRecoveryCode as redeemRecoveryCode, formatAppCode, formatRecoveryCode,
 } from '../../data/twoFactorService'
 import { COPY } from '../../data/twoFactorCopy'
 
@@ -14,7 +13,7 @@ const MODES = {
     switchLabel: 'use a recovery code.',
     other: 'recovery',
     label: 'Authentication Code',
-    placeholder: '000000',
+    placeholder: 'App Code',
     length: 6,
     format: formatAppCode,
     check: verifySignInCode,
@@ -26,7 +25,7 @@ const MODES = {
     switchLabel: 'the authentication app’s code.',
     other: 'app',
     label: 'Recovery Code',
-    placeholder: '0000-0000-0000',
+    placeholder: 'Recovery Code',
     length: 14,
     format: formatRecoveryCode,
     check: redeemRecoveryCode,
@@ -41,7 +40,6 @@ export default function VerifyCodeStep({ onVerified }) {
   const [mode, setMode] = useState('app')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
-  const [trust, setTrust] = useState(false)
   // Counts failed tries: each one remounts the field so GSField shows the
   // error straight away.
   const [attempt, setAttempt] = useState(0)
@@ -65,7 +63,6 @@ export default function VerifyCodeStep({ onVerified }) {
     if (!ready || busy) return
     setBusy(true)
     const { ok } = await current.check(code)
-    if (ok && trust) await trustDevice()
     setBusy(false)
     if (ok) return onVerified()
     setError(current.error)
@@ -98,16 +95,6 @@ export default function VerifyCodeStep({ onVerified }) {
             showInitialError: attempt > 0,
             validation: { isValid: () => !error, invalidLabel: error },
           }]}
-        />
-      </div>
-
-      <div className="si-trust">
-        <GSToggle
-          label={`Trust this device for ${TRUST_DAYS} days`}
-          value={trust}
-          onClick={() => setTrust(v => !v)}
-          trueDescription="Yes"
-          falseDescription="No"
         />
       </div>
 

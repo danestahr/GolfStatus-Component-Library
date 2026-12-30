@@ -23,7 +23,7 @@ export default function CodeField({ label, value, onChange, onSubmit, error, att
           isEditable: true,
           ...(clearable && {
             required: true,
-            placeholder: label,
+            placeholder: placeholder ?? label,
             rightIcon: value ? faCircleXmark : undefined,
             rightIconClick: () => {
               onChange('')

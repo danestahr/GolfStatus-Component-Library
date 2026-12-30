@@ -22,7 +22,7 @@
 .tfa-recovery {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 36px;
   padding: 56px $x-large-pad;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
   line-height: 1.4;
@@ -33,15 +33,19 @@
   }
 }
 
+// Screen heading with the download and copy buttons
 .tfa-recovery-bar {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: $x-large-pad;
 
   h3 {
     flex: 1;
+    min-width: 0;
     margin: 0;
-    font-size: 16px;
+    font-size: 20px;
+    line-height: 1.2;
   }
 
   gs-button {
@@ -61,7 +65,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 20px; // 36px above the codes
   padding: $x-large-pad;
   border-radius: 8px;
   background: $orange-50;
@@ -81,7 +84,7 @@
 .tfa-codes {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -90,22 +93,20 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 40px;
-    border-radius: 8px;
-    background: #eee;
+    padding: 16px $x-large-pad;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 100px;
   }
 
   code {
     font-family: inherit;
-    font-size: 12px;
+    font-size: 16px;
     font-weight: 700;
-    letter-spacing: 2px;
     user-select: all;
   }
 
   @include large-phone() {
     grid-template-columns: minmax(0, 1fr);
-    gap: 10px;
   }
 }
 
@@ -122,6 +123,16 @@
 // Let the longer drawer labels size their own buttons instead of being clipped
 .tfa-panel:not(.qs-panel--steps) gs-action-drawer gs-item-list > .grid {
   justify-content: center;
+
+  // Phones stack two buttons, each the full width
+  @include large-phone() {
+    flex-direction: column;
+
+    > gs-list-item {
+      flex: none;
+      width: 100%;
+    }
+  }
 
   gs-list-item {
     flex: 0 1 auto;
@@ -150,6 +161,39 @@
   }
 }
 
+// The unsaved-codes banner
+.tfa-leave {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  line-height: 1.4;
+
+  > svg {
+    flex-shrink: 0;
+    font-size: 16px;
+    color: $orange-400;
+  }
+
+  > div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  span {
+    font-weight: 400;
+  }
+}
+
+.tfa-panel gs-page-banner gs-button {
+  margin: 0;
+
+  // The warning banner would otherwise tint the close icon orange
+  &.transparent svg {
+    color: $grey-800;
+  }
+}
+
 // Title bar above a screen's content
 .tfa-header {
   border-bottom: 1px solid #eee;
@@ -163,20 +207,13 @@
   }
 }
 
-// Landing screen header: the dot turns green once two-factor is on
-.tfa-status-header {
-  .head {
-    display: flex;
-    align-items: center;
-    gap: $large-pad;
+.tfa-header--warning .head {
+  display: flex;
+  align-items: center;
+  gap: $large-pad;
 
-    svg {
-      color: $grey-800;
-    }
-  }
-
-  &--on .head svg {
-    color: $cyan-400;
+  svg {
+    color: $orange-400;
   }
 }
 
@@ -225,12 +262,15 @@
   display: flex;
   align-items: stretch;
   gap: 36px;
+  min-height: 336px;
+  box-sizing: border-box;
   padding: 36px;
   border-radius: 8px;
   background: $grey-50;
 
   @include large-phone() {
     flex-direction: column;
+    min-height: 0;
   }
 }
 
@@ -244,31 +284,17 @@
   }
 }
 
-// Opening an app or copying the key, beside the QR code
-.tfa-scan-options {
+.tfa-qr-group {
   display: flex;
-  flex: 1;
+  flex: 0 1 200px;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 36px;
-  min-width: 0;
-}
-
-.tfa-qr-group,
-.tfa-open-app,
-.tfa-key {
-  display: flex;
-  flex-direction: column;
   gap: 12px;
   min-width: 0;
-}
-
-.tfa-qr-group {
-  flex: 0 1 240px;
-  align-items: center;
 
   .tfa-qr {
-    width: 240px;
+    width: 200px;
     max-width: 100%;
     aspect-ratio: 1;
     border-radius: 8px;
@@ -280,11 +306,40 @@
   }
 }
 
+// The key to type or paste into the app, beside the QR code
+.tfa-key {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 24px;
+  min-width: 0;
+
+  @include large-phone() {
+    align-items: stretch;
+  }
+}
+
+.tfa-key-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tfa-key-value {
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: $black;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .tfa-overline {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
-  text-align: center;
   text-transform: uppercase;
   opacity: 0.7;
 }
@@ -321,6 +376,17 @@
   object-fit: cover;
 }
 
+
+// The grey area while disabling registers, the size of the message it becomes
+.tfa-state-loading {
+  height: 322px;
+  border-radius: 8px;
+  background: #eee;
+
+  gs-loading-spinner-overlay .text-section {
+    display: none;
+  }
+}
 
 // No text under the QR spinner, so its empty text area mustn't push it off center
 .tfa-qr gs-loading-spinner-overlay .text-section {
@@ -528,24 +594,13 @@
 }
 
 // Turning two-factor off
-.tfa-status-header--danger .head svg {
-  color: $red-600;
-}
-
 .tfa-disable {
   display: flex;
-  align-items: stretch;
+  align-items: center;
   gap: 24px;
   padding: $x-large-pad;
-  border: 1px solid $red-400;
+  border: 1px solid $orange-400;
   border-radius: 8px;
-
-  @include large-phone() {
-    .tfa-disable-profile,
-    .tfa-scan-divider {
-      display: none;
-    }
-  }
 }
 
 .tfa-disable-profile {
@@ -574,11 +629,13 @@
 
 .tfa-pill {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
   border-radius: 100px;
-  background: #b5f6c2;
+  background: $grey-800;
+  color: $white;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.5px;
@@ -588,16 +645,43 @@
   svg {
     font-size: 12px;
   }
+
+  @include large-phone() {
+    span {
+      display: none;
+    }
+  }
 }
 
-.tfa-disable-code {
-  flex: 1;
-  align-self: center;
-  min-width: 0;
+// The warning card and its intro sit together, with the field well below
+.tfa-identity.tfa-disable-step {
+  gap: 36px;
+}
 
-  // The card already spaces the field
+.tfa-disable-intro {
+  display: flex;
+  flex-direction: column;
+  gap: $large-pad;
+}
+
+// A code field and the link that switches its kind
+.tfa-owner {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  .tfa-field {
+    align-self: stretch;
+  }
+
   gs-form-section {
     padding: 0;
+  }
+
+  // GSField keeps an empty message row, which adds a second gap above the link
+  .value-info:has(> .label:empty) {
+    display: none;
   }
 }
 
@@ -643,7 +727,7 @@
 }
 
 .tfa-link {
-  margin-top: 12px;
+  margin: 0;
   padding: 0;
   border: none;
   background: none;

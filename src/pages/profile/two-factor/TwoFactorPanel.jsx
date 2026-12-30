@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faCheck, faCircleExclamation, faQrcode, faUserShield } from '@fortawesome/free-solid-svg-icons'
+import { faArrowLeft, faCircleCheck, faCircleExclamation, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import AppSidePanel from '../../../components/AppSidePanel'
 import GSActionBar from '../../../gs-lib/components/gs-action-bar'
@@ -9,7 +9,6 @@ import GSItemInfo from '../../../gs-lib/components/gs-item-info'
 import GSPageBanner from '../../../gs-lib/components/gs-page-banner'
 import GSLoadingSpinnerOverlay from '../../../gs-lib/components/gs-loading-spinner-overlay'
 import QuickStartStepper from '../../tournaments/quick-start/QuickStartStepper.jsx'
-import { stepActions } from '../../tournaments/quick-start/stepActions.js'
 import '../../tournaments/quick-start/QuickStartPanel.scss'
 import * as twoFactor from '../../../data/twoFactorService'
 import { COPY, PROFILE } from '../../../data/twoFactorCopy'
@@ -23,6 +22,8 @@ import DisableStep from './DisableStep.jsx'
 import './TwoFactorPanel.scss'
 
 const emptyEntry = { code: '', error: '', attempt: 0 }
+// How long the confirmation banner stays up
+const BANNER_TIMEOUT = 5000
 
 // One side panel that swaps screens:
 //   status -> learn -> app                                     (about the apps)
@@ -37,7 +38,8 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   const [codes, setCodes] = useState([])
   const [entry, setEntry] = useState(emptyEntry)
   const [copied, setCopied] = useState('')
-  const [turnedOff, setTurnedOff] = useState(false)
+  // 'on' or 'off' right after two-factor changes, for the confirmation banner
+  const [notice, setNotice] = useState(null)
   const [announcement, setAnnouncement] = useState('')
   const [emailSent, setEmailSent] = useState(false)
   const [sending, setSending] = useState(false)
@@ -47,6 +49,8 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   const [recovery, setRecovery] = useState(false)
   // True when the codes screen shows a new set rather than the end of setup
   const [regenerated, setRegenerated] = useState(false)
+  // The warning shown before the recovery codes screen can be left
+  const [confirmingLeave, setConfirmingLeave] = useState(false)
   const contentRef = useRef(null)
   const panelRef = useRef(null)
   // Bumped on every screen change, so a slow reply can't move a screen the
@@ -61,12 +65,13 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     setEntry(emptyEntry)
     setCopied('')
     setRecovery(false)
+    setConfirmingLeave(false)
   }
 
   useEffect(() => {
     if (isOpen) {
       go('status')
-      setTurnedOff(false)
+      setNotice(null)
       setAnnouncement('')
     }
   }, [isOpen])
@@ -84,11 +89,24 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     if (emailSent && screen === 'identity') contentRef.current?.querySelector('input')?.focus()
   }, [emailSent])
 
+  // Every way off the recovery codes screen asks first
+  const confirmLeave = () => {
+    setConfirmingLeave(true)
+    setAnnouncement(`${COPY.leaveTitle} ${COPY.leaveDetail}`)
+  }
+
+  const finish = () => {
+    go('status')
+    setNotice('on')
+    setAnnouncement(`${COPY.onHeading}. ${COPY.onBody}`)
+  }
+
   // Leaves the current screen: an app's download page goes back to the list of
   // apps, any other sub-screen returns to status, and status closes.
   const leave = () => {
     if (screen === 'status') onClose()
     else if (screen === 'app') go('learn')
+    else if (screen === 'codes') confirmLeave()
     else go('status')
   }
 
@@ -124,15 +142,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
 
   const startConfirm = next => {
     setPurpose(next)
-    setTurnedOff(false)
+    setNotice(null)
     go('confirm')
     setAnnouncement(next === 'change' ? COPY.changeHeading : COPY.regenerateHeading)
   }
-
-  const forgetDevice = () => run(twoFactor.forgetDevice(), () => {
-    setBusy(false)
-    setAnnouncement(COPY.deviceForgotten)
-  })
 
   const switchCodeKind = () => {
     setRecovery(v => !v)
@@ -153,14 +166,14 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   // The email goes as soon as setup is started
   const startIdentity = () => {
     setEmailSent(false)
-    setTurnedOff(false)
+    setNotice(null)
     go('identity')
     setAnnouncement(`Step 1 of 3: ${COPY.identityHeading}`)
     sendEmail()
   }
 
   const startLearn = () => {
-    setTurnedOff(false)
+    setNotice(null)
     go('learn')
     setAnnouncement(COPY.whatHeading)
   }
@@ -172,7 +185,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
 
   const startSetup = () => {
     setSetup(null)
-    setTurnedOff(false)
+    setNotice(null)
     go('scan')
     setAnnouncement(`Step 2 of 3: ${COPY.setupHeading}`)
     run(twoFactor.startSetup(), setSetup)
@@ -194,7 +207,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       run(twoFactor.disable(entry.code), r => {
         if (!r.ok) return fail(recovery ? COPY.badOwnerRecovery : COPY.badCode)
         go('status')
-        setTurnedOff(true)
+        setNotice('off')
         setAnnouncement(COPY.disabledMessage)
       })
     }
@@ -214,8 +227,25 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
 
   const copyCodes = () => copy('codes', codes.join('\n'))
 
-  const downloadCodes = () => {
-    const url = URL.createObjectURL(new Blob([codes.join('\n') + '\n'], { type: 'text/plain' }))
+  // Asks where to save the file where the browser can. Elsewhere it's a plain
+  // download.
+  const downloadCodes = async () => {
+    const file = new Blob([codes.join('\n') + '\n'], { type: 'text/plain' })
+    if (window.showSaveFilePicker) {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: COPY.fileName,
+          types: [{ accept: { 'text/plain': ['.txt'] } }],
+        })
+        const writer = await handle.createWritable()
+        await writer.write(file)
+        await writer.close()
+        return
+      } catch (error) {
+        if (error.name === 'AbortError') return
+      }
+    }
+    const url = URL.createObjectURL(file)
     const link = document.createElement('a')
     link.href = url
     link.download = COPY.fileName
@@ -238,12 +268,12 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
 
   // A code from the app, or a recovery code if the phone is gone
   const ownerField = () => (
-    <>
+    <div className="tfa-owner">
       <CodeField
         key={recovery ? 'recovery' : 'app'}
         recovery={recovery}
+        clearable
         label={recovery ? COPY.recoveryLabel : COPY.codeLabel}
-        placeholder={recovery ? COPY.recoveryPlaceholder : COPY.codePlaceholder}
         value={entry.code}
         error={entry.error}
         attempt={entry.attempt}
@@ -253,7 +283,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       <button type="button" className="tfa-link" disabled={busy} onClick={switchCodeKind}>
         {recovery ? COPY.useApp : COPY.useRecovery}
       </button>
-    </>
+    </div>
   )
 
   const settingRow = (title, detail, buttonTitle, onClick) => (
@@ -272,12 +302,14 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     return <QuickStartStepper stages={COPY.steps} activeId={active} enabledIds={[...done, active]} doneIds={done} />
   }
 
-  const enterActions = continueLabel => stepActions({
-    onBack: leave,
-    onContinue: submit,
-    isDisabled: busy || !entryReady,
-    continueLabel,
-  })
+  // Going back is left to the panel's top-left chevron
+  const enterAction = (name, extra) => [
+    { name, type: 'black', isDisabled: busy || !entryReady, action: submit, ...extra },
+  ]
+
+  // Just disabled, and the saved status hasn't caught up yet
+  const turningOff = notice === 'off' && !!status?.enabled
+  const isOn = !!status?.enabled && !turningOff
 
   const screens = {
     status: !status ? {
@@ -285,35 +317,38 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     } : {
       content: (
         <>
-          <div className={`tfa-header tfa-status-header${status.enabled ? ' tfa-status-header--on' : ''}`}>
-            <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faQrcode} />{COPY.title}</>} />
+          <div className="tfa-header">
+            <GSActionBar type="x-large-pad H3" header={COPY.title} />
           </div>
-          {/* Change app, new recovery codes and the trusted device are hidden for now
+          {/* Change app and new recovery codes are hidden for now
           {status.enabled && (
             <div className="tfa-settings">
               {settingRow(COPY.appRow, COPY.appRowDetail, COPY.changeApp, () => startConfirm('change'))}
               {settingRow(COPY.codesRow, COPY.codesLeft(status.recoveryCodesLeft), COPY.newCodes, () => startConfirm('regenerate'))}
-              {status.trustedUntil && settingRow(
-                COPY.deviceRow,
-                COPY.deviceRowDetail(new Date(status.trustedUntil).toLocaleDateString('en-US', { month: 'long', day: 'numeric' })),
-                COPY.forgetDevice,
-                forgetDevice,
-              )}
             </div>
           )}
           */}
-          <div className={`tfa-state${status.enabled ? ' tfa-state--on' : ''}`}>
-            <GSEmptyList
-              title={status.enabled ? COPY.onHeading : COPY.offHeading}
-              detail={status.enabled ? COPY.onBody : COPY.offBody}
-              actions={status.enabled ? [
-                { title: COPY.disableButton, type: 'white', isFocusable: true, onClick: startDisable },
-              ] : [
-                { title: COPY.enableButton, type: 'black', isFocusable: true, onClick: startIdentity },
-                { title: COPY.learnMore, type: 'white', isFocusable: true, onClick: startLearn },
-              ]}
-            />
-          </div>
+          {turningOff ? (
+            <div className="tfa-state">
+              <div className="tfa-state-loading" role="status" aria-label={COPY.loading}>
+                <GSLoadingSpinnerOverlay style={{ display: 'block', height: '100%' }} />
+              </div>
+            </div>
+          ) : (
+            <div className={`tfa-state${isOn ? ' tfa-state--on' : ''}`}>
+              <GSEmptyList
+                title={isOn ? COPY.onHeading : COPY.offHeading}
+                detail={isOn ? COPY.onBody : COPY.offBody}
+                actions={isOn ? [
+                  { title: COPY.disableButton, type: 'black', isFocusable: true, onClick: startDisable },
+                ] : [
+                  { title: COPY.enableButton, type: 'black', isFocusable: true, onClick: startIdentity },
+                  // Learn more is hidden for now
+                  // { title: COPY.learnMore, type: 'white', isFocusable: true, onClick: startLearn },
+                ]}
+              />
+            </div>
+          )}
         </>
       ),
     },
@@ -340,8 +375,8 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       content: (
         <>
           {stepper('identity')}
-          <div className="tfa-header tfa-status-header">
-            <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faUserShield} />{COPY.identityHeading}</>} />
+          <div className="tfa-header">
+            <GSActionBar type="x-large-pad H3" header={COPY.identityHeading} />
           </div>
           <IdentityStep sending={sending} onResend={() => !busy && sendEmail()}>
             {codeField(COPY.emailCodeLabel, false, {
@@ -351,9 +386,11 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
         </>
       ),
       // The Verify button spins while the code is checked
-      actions: enterActions(COPY.verifyAccount).map((action, i) => (
-        i === 1 ? { ...action, isDisabled: !entryReady || sending, isLoading: busy && !sending } : action
-      )),
+      // The one drawer with a back arrow
+      actions: [
+        { type: 'light-grey', buttonIcon: faArrowLeft, action: leave },
+        ...enterAction(COPY.verifyAccount, { isDisabled: !entryReady || sending, isLoading: busy && !sending }),
+      ],
     },
 
     scan: {
@@ -368,10 +405,11 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           </ScanStep>
         </>
       ),
-      // The Continue button spins while the code is checked
-      actions: enterActions(COPY.continue).map((action, i) => (
-        i === 1 ? { ...action, isLoading: busy && !!setup } : action
-      )),
+      // The Complete Setup button spins while the code is checked
+      actions: [
+        ...enterAction(COPY.completeSetup, { isLoading: busy && !!setup }),
+        { name: COPY.cancel, type: 'light-grey', action: leave },
+      ],
     },
 
     // Opened from Learn more
@@ -391,20 +429,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       content: (
         <>
           {!regenerated && stepper('codes')}
-          <div className="tfa-header">
-            <GSActionBar type="x-large-pad H3" header={COPY.recoveryTitle} />
-          </div>
           <RecoveryCodes codes={codes} copied={copied === 'codes'} onCopy={copyCodes} onDownload={downloadCodes} />
         </>
       ),
-      actions: stepActions({
-        onBack: leave,
-        onContinue: () => {
-          go('status')
-          setAnnouncement(`${COPY.onHeading}. ${COPY.onBody}`)
-        },
-        continueLabel: COPY.done,
-      }),
+      actions: [{ name: COPY.recoveryDone, type: 'light-grey', action: confirmLeave }],
     },
 
     confirm: {
@@ -419,15 +447,13 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           </div>
         </>
       ),
-      actions: enterActions(purpose === 'change' ? COPY.continue : COPY.generate).map((action, i) => (
-        i === 1 ? { ...action, isDisabled: !entryReady, isLoading: busy } : action
-      )),
+      actions: enterAction(purpose === 'change' ? COPY.continue : COPY.generate, { isDisabled: !entryReady, isLoading: busy }),
     },
 
     disable: {
       content: (
         <>
-          <div className="tfa-header tfa-status-header tfa-status-header--danger">
+          <div className="tfa-header tfa-header--warning">
             <GSActionBar type="x-large-pad H3" header={<><FontAwesomeIcon icon={faCircleExclamation} />{COPY.disableHeading}</>} />
           </div>
           <DisableStep>
@@ -435,32 +461,58 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           </DisableStep>
         </>
       ),
-      actions: enterActions(COPY.disable).map((action, i) => (
-        i === 1 ? { ...action, type: 'red', isDisabled: !entryReady, isLoading: busy } : action
-      )),
+      actions: [
+        ...enterAction(COPY.disable, { type: 'orange', isDisabled: !entryReady, isLoading: busy }),
+        { name: COPY.cancel, type: 'light-grey', action: leave },
+      ],
     },
   }
 
   const current = screens[screen]
 
-  const banner = screen === 'status' && turnedOff ? (
-    <GSPageBanner type="success" title={<GSItemInfo icon={faCheck} description={COPY.disabledMessage} />} />
-  ) : null
+  const leaveBanner = confirmingLeave && (
+    <GSPageBanner
+      type="warning"
+      title={
+        <div className="tfa-leave">
+          <FontAwesomeIcon icon={faCircleExclamation} />
+          <div>
+            <strong>{COPY.leaveTitle}</strong>
+            <span>{COPY.leaveDetail}</span>
+          </div>
+        </div>
+      }
+      bannerActions={[
+        { buttonTitle: COPY.finished, type: 'black', isFocusable: true, actionClick: finish },
+        { actionIcon: faCircleXmark, type: 'transparent icon', ariaLabel: COPY.dismiss, isFocusable: true, actionClick: () => setConfirmingLeave(false) },
+      ]}
+    />
+  )
+
+  const banner = screen === 'status' && notice && !turningOff ? (
+    <GSPageBanner
+      key={notice}
+      type="success"
+      title={<GSItemInfo icon={faCircleCheck} description={notice === 'on' ? COPY.enabledMessage : COPY.disabledMessage} />}
+      timeout={BANNER_TIMEOUT}
+      timeoutAction={() => setNotice(null)}
+    />
+  ) : leaveBanner
 
   return (
     <>
       <div className="tfa-announcer" aria-live="polite">{announcement}</div>
       <div ref={panelRef} style={{ display: 'contents' }}>
         <AppSidePanel
-          className={`tfa-panel qs-panel${current.actions?.length === 2 ? ' qs-panel--steps' : ''}`}
+          className={`tfa-panel qs-panel${screen === 'identity' ? ' qs-panel--steps' : ''}`}
           isOpen={isOpen}
-          onClose={onClose}
+          onClose={screen === 'codes' ? confirmLeave : onClose}
           onBack={leave}
           title={screen === 'app' ? COPY.downloadTitle(app.name)
             : screen === 'learn' ? COPY.learnMore
-            : ['confirm', 'disable'].includes(screen) ? COPY.identityHeading
+            : ['identity', 'confirm', 'disable'].includes(screen) ? COPY.identityHeading
             : screen === 'codes' ? COPY.recoveryTitle
-            : ['identity', 'scan'].includes(screen) ? COPY.setupTitle : COPY.title}
+            : screen === 'scan' ? COPY.setupTitle : COPY.title}
           banner={banner}
           actions={current.actions}
           actionsKey={screen}

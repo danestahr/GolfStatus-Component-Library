@@ -13,8 +13,7 @@ const DELAY = 600
 const EMAIL_CODE = '123456'
 const ISSUER = 'GolfStatus'
 const STORAGE_KEY = 'gs-two-factor-account'
-const OFF = { enabled: false, enabledAt: null, secret: null, usedStep: 0, recoveryCodes: [], trustedUntil: null }
-export const TRUST_DAYS = 30
+const OFF = { enabled: false, enabledAt: null, secret: null, usedStep: 0, recoveryCodes: [] }
 
 // Keeps only what each kind of code can hold, so pasted spaces and missing
 // dashes are fine
@@ -52,20 +51,8 @@ export const peekStatus = () => ({
   enabled: account.enabled,
   enabledAt: account.enabledAt,
   recoveryCodesLeft: account.recoveryCodes.length,
-  trustedUntil: account.trustedUntil > Date.now() ? account.trustedUntil : null,
 })
 export const getStatus = () => later(peekStatus())
-
-// "Trust this device": sign-in skips the code until this runs out. A real
-// service would set a secure cookie on the device instead.
-export const trustDevice = () => {
-  save({ trustedUntil: Date.now() + TRUST_DAYS * 24 * 60 * 60 * 1000 })
-  return later({ ok: true })
-}
-export const forgetDevice = () => {
-  save({ trustedUntil: null })
-  return later({ ok: true })
-}
 
 // Identity check before setup.
 // Slower than the rest so the buttons' loading state can be seen.
@@ -114,7 +101,7 @@ export const verifySetupCode = async code => {
   const step = pendingSecret ? await matchStep(pendingSecret, code) : null
   if (step === null) return later({ ok: false })
   const recoveryCodes = newRecoveryCodes()
-  save({ enabled: true, enabledAt: new Date().toISOString(), secret: pendingSecret, usedStep: step, recoveryCodes, trustedUntil: null })
+  save({ enabled: true, enabledAt: new Date().toISOString(), secret: pendingSecret, usedStep: step, recoveryCodes })
   pendingSecret = null
   return later({ ok: true, recoveryCodes: [...recoveryCodes] })
 }
