@@ -73,7 +73,7 @@ export default function TournamentOrderDetails({ order, onEdit, onEditResponses,
           </div>
           <div className="tod-contact-actions">
             {order.formResponses?.length > 0 && (
-              <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onEditResponses} />
+              <GSButton title="Form Responses" ariaLabel="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onEditResponses} />
             )}
             {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEdit} />}
           </div>

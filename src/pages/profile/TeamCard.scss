@@ -124,6 +124,12 @@
   color: $grey-800;
 }
 
+// Summary tile: the count follows the code pill, 16px apart (8px row gap + 8px).
+.is-compact .team-card-count {
+  margin-left: $medium-pad;
+  opacity: 0.7;
+}
+
 .team-card-status {
   display: inline-flex;
   align-items: center;

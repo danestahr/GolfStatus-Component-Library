@@ -27,7 +27,7 @@ export default function TournamentTeamOverview({ details, onEditTeam, onTeamForm
           nameAs="h2"
           actions={
             <>
-              <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onTeamForms} />
+              <GSButton title="Form Responses" ariaLabel="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onTeamForms} />
               {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditTeam} />}
             </>
           }

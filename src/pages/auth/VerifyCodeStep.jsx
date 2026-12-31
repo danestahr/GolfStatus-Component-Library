@@ -99,7 +99,7 @@ export default function VerifyCodeStep({ onVerified }) {
         />
       </div>
 
-      <GSButton type="black" title="Verify" isFocusable isDisabled={!ready} isLoading={busy} onClick={verify} />
+      <GSButton type="black" title="Verify account" isFocusable isDisabled={!ready} isLoading={busy} onClick={verify} />
 
       <p>Having troubles getting verified? <button type="button" className="si-link">Get help.</button></p>
     </div>

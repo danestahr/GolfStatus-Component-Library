@@ -48,6 +48,10 @@
   .tto-hero .team-card-actions {
     flex-direction: column;
     align-items: stretch;
+
+    .button-title {
+      display: none;
+    }
   }
 }
 

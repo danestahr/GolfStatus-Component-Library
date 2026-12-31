@@ -77,7 +77,15 @@
   gap: $medium-pad;
   flex-shrink: 0;
 
-  // Stacked on phones, like the team and sponsor buttons.
+  // Stacked and icon-only on phones, like the team and sponsor buttons.
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+
+    .button-title {
+      display: none;
+    }
+  }
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: stretch;

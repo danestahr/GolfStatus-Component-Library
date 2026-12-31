@@ -26,7 +26,7 @@ export default function SponsorOverview({ details, onEditSponsor, onSponsorForms
             </div>
           </div>
           <div className="spo-hero-actions">
-            <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onSponsorForms} />
+            <GSButton title="Form Responses" ariaLabel="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onSponsorForms} />
             {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditSponsor} />}
           </div>
         </div>

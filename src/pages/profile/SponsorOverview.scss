@@ -46,11 +46,14 @@
   align-items: center;
   gap: $medium-pad;
 
-  // Stacked on phones, like the team hero's buttons, so the labelled button
-  // doesn't squeeze the sponsor's name.
+  // Stacked and icon-only on phones, like the team hero's buttons.
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: stretch;
+
+    .button-title {
+      display: none;
+    }
   }
 }
 

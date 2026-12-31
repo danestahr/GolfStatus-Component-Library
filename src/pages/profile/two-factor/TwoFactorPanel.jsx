@@ -513,7 +513,8 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           onBack={leave}
           title={screen === 'app' ? COPY.downloadTitle(app.name)
             : screen === 'learn' ? COPY.learnMore
-            : ['identity', 'confirm', 'disable'].includes(screen) ? COPY.identityHeading
+            : screen === 'disable' ? COPY.disableHeading
+            : ['identity', 'confirm'].includes(screen) ? COPY.identityHeading
             : screen === 'codes' ? COPY.recoveryTitle
             : screen === 'scan' ? COPY.setupTitle : COPY.title}
           banner={banner}

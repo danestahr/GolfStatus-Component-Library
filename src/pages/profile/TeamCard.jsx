@@ -24,6 +24,11 @@ export default function TeamCard({ team, players, actions, onOpen, hideCode, cod
   const checkedInCount = players.filter(p => p.checkedIn ?? team.checkedIn).length
   const allCheckedIn = players.length > 0 && checkedInCount === players.length
 
+  // Sits before the code pill, or after it on the summary tile.
+  const progress = players.length > 0 && (
+    <span className="team-card-count">{checkedInCount} of {players.length} checked in</span>
+  )
+
   return (
     <div
       className={`team-card${onOpen ? ' is-clickable' : ''}${codePill ? ' is-compact' : ''}`}
@@ -54,7 +59,7 @@ export default function TeamCard({ team, players, actions, onOpen, hideCode, cod
                 <span className="team-card-status-label">Checked In</span>
               </span>
             ) : (
-              players.length > 0 && <span className="team-card-count">{checkedInCount} of {players.length} checked in</span>
+              !codePill && progress
             )}
             {codePill && (
               <button type="button" className="team-card-code-pill" onClick={e => { stop(e); copyCode() }} aria-label={`Copy team code ${team.code}`}>
@@ -62,6 +67,7 @@ export default function TeamCard({ team, players, actions, onOpen, hideCode, cod
                 {team.code}
               </button>
             )}
+            {codePill && !allCheckedIn && progress}
           </div>
         </div>
         {actions && <div className="team-card-actions" onClick={stop}>{actions}</div>}
