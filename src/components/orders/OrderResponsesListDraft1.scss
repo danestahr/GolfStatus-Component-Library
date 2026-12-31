@@ -325,3 +325,7 @@
     transform: translateY(0);
   }
 }
+
+.ordr1-list--read-only .ord-form-response-answer {
+  cursor: default;
+}

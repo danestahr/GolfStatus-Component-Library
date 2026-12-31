@@ -5,7 +5,7 @@ import { formatAppCode, formatRecoveryCode } from '../../../data/twoFactorServic
 
 // One code input. `clearable` marks it required and adds a clear button. `attempt` counts failed tries: each one remounts the field so
 // GSField shows the error straight away, then focus returns to the input.
-export default function CodeField({ label, value, onChange, onSubmit, error, attempt, clearable, placeholder, recovery }) {
+export default function CodeField({ label, value, onChange, onSubmit, error, attempt, clearable, placeholder, recovery, switchTo }) {
   const ref = useRef(null)
   useEffect(() => {
     if (attempt) ref.current?.querySelector('input')?.focus()
@@ -30,6 +30,13 @@ export default function CodeField({ label, value, onChange, onSubmit, error, att
               ref.current?.querySelector('input')?.focus()
             },
             rightButtonProps: value ? { isFocusable: true } : undefined,
+          }),
+          // A button in the input that changes which kind of code it takes:
+          // { label, onClick, isDisabled }. It takes the clear button's place.
+          ...(switchTo && {
+            rightIcon: undefined,
+            rightIconClick: undefined,
+            rightButtonProps: { title: switchTo.label, type: 'light-grey', size: 'secondary', isFocusable: true, isDisabled: switchTo.isDisabled, onClick: switchTo.onClick },
           }),
           type: 'text',
           ...(recovery ? { autoComplete: 'off' } : { inputMode: 'numeric', autoComplete: 'one-time-code' }),

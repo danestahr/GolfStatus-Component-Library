@@ -19,6 +19,8 @@ const orderById = id => {
 // their team, sponsor, players, rounds and orders — for the profile's
 // tournament details screens (pages/profile/TournamentDetailsV2.jsx).
 export const PROFILE_TOURNAMENT_DETAILS = {
+  // The most players a team can have in this tournament.
+  playersPerTeam: 4,
   team: {
     name: 'Team Name',
     adjustment: '+1.3/1 ADJ',
@@ -139,6 +141,7 @@ const ROSTER = [
 ]
 const roundsFor = n => PROFILE_TOURNAMENT_DETAILS.rounds.map(r => ({ ...r, format: `${n} Person ${r.scoring === 'team' ? 'Scramble' : 'Best Ball'}` }))
 const playersPerTeam = n => ({
+  playersPerTeam: n,
   teams: [
     makeTeam(`ppt${n}-a`, n === 1 ? 'Avery Chen' : `Team of ${n}`, `PPT${n}TEAM1`, '+1.3/1 ADJ', ROSTER.slice(0, n), n % 2 === 1, `Team of ${n}`),
   ],
@@ -222,7 +225,14 @@ export const PROFILE_TOURNAMENT_DETAILS_BY_ID = {
   },
   'sponsor-only': {
     teams: [],
-    sponsors: [{ ...baseSponsor, id: 'sponsor-sonly', responsesOrderId: 'ord-1003', type: 'Cart Sponsor', ...sponsorImages(3) }],
+    sponsors: [{ ...baseSponsor, id: 'sponsor-sonly', responsesOrderId: 'ord-1003', type: 'Cart Sponsor', ...sponsorImages(3),
+      // One round each with several holes, a single hole and none.
+      holes: [
+        { round: 'Round 1', dates: 'Aug 3, 2027', courses: [{ name: 'Course Name', numbers: [2, 5] }] },
+        { round: 'Round 2', dates: 'Aug 4, 2027', courses: [{ name: 'Course Name', numbers: [7] }] },
+        { round: 'Round 3', dates: 'Aug 5, 2027', courses: [{ name: 'Course Name', numbers: [] }] },
+      ],
+    }],
     orders: [],
   },
   // Every empty state: a team with no players, no hole assignments, no
@@ -243,7 +253,7 @@ export const PROFILE_TOURNAMENT_DETAILS_BY_ID = {
         roundIds: ['r1'],
       },
     ].map(t => ({ ...t, players: t.players.map(p => ({ ...p, mainContact: false })) })),
-    sponsors: [{ ...baseSponsor, id: 'sponsor-err', responsesOrderId: 'ord-1005', name: 'Unpaid Sponsor Co', contactName: '', contactEmail: '', contactPhone: '' }],
+    sponsors: [{ ...baseSponsor, id: 'sponsor-err', responsesOrderId: 'ord-1005', name: 'Unpaid Sponsor Co', contactName: '', contactEmail: '', contactPhone: '', holes: [] }],
     orders: problemOrders,
   },
   // Long names and many players: how tiles hold up when text doesn't fit.
@@ -277,6 +287,13 @@ export const PROFILE_TOURNAMENT_DETAILS_BY_ID = {
     teams: [
       makeTeam('team-pa', 'Pine Valley Pros', 'PROAM001', '+0.5/1 ADJ', [['Alex Morgan', 'cyan', true], ['Jordan Reyes', 'photo', true, true, true], ['Sam Whitfield', 'placeholder', false], ['Casey Doyle', 'placeholder', false]], false, 'Nguyen Family Four'),
     ].map(t => ({ ...t, roundIds: ['w2'] })),
+    orders: ['ord-1003'].map(orderById),
+  },
+  // A finished event: everyone checked in, one team, sponsor and paid order.
+  'winter-classic': {
+    rounds: [{ ...PROFILE_TOURNAMENT_DETAILS.rounds[1], id: 'wc1', name: 'Final Round', date: 'Sat, Dec 5, 2026 at 9:00 AM', hole: '7A', teeOff: '9:00 AM' }],
+    teams: [makeTeam('team-wc', 'Frost Birdies', 'WINTER26', '+0.7/1 ADJ', ROSTER.slice(0, 4), true, 'Nguyen Family Four')],
+    sponsors: [{ ...baseSponsor, id: 'sponsor-wc', responsesOrderId: 'ord-1003', type: 'Hole Sponsor', ...sponsorImages(1) }],
     orders: ['ord-1003'].map(orderById),
   },
   // Member-Guest Invitational: several teams, sponsors and orders.

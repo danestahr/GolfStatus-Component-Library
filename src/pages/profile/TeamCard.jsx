@@ -21,6 +21,8 @@ export default function TeamCard({ team, players, actions, onOpen, hideCode, cod
     }
   }
   const stop = e => e.stopPropagation()
+  const checkedInCount = players.filter(p => p.checkedIn ?? team.checkedIn).length
+  const allCheckedIn = players.length > 0 && checkedInCount === players.length
 
   return (
     <div
@@ -46,12 +48,13 @@ export default function TeamCard({ team, players, actions, onOpen, hideCode, cod
             <div className="team-card-players">{formatNames(players.map(p => p.name))}</div>
           </div>
           <div className="team-card-pills">
-            {/* The summary tile only shows the status pill once checked in. */}
-            {(team.checkedIn || !codePill) && (
-              <span className={`team-card-status${team.checkedIn ? '' : ' is-not'}`}>
-                {team.checkedIn && <FontAwesomeIcon icon={codePill ? faUserCheck : faCircleCheck} />}
-                <span className="team-card-status-label">{team.checkedIn ? 'Checked In' : 'Not Checked In'}</span>
+            {allCheckedIn ? (
+              <span className="team-card-status">
+                <FontAwesomeIcon icon={codePill ? faUserCheck : faCircleCheck} />
+                <span className="team-card-status-label">Checked In</span>
               </span>
+            ) : (
+              players.length > 0 && <span className="team-card-count">{checkedInCount} of {players.length} checked in</span>
             )}
             {codePill && (
               <button type="button" className="team-card-code-pill" onClick={e => { stop(e); copyCode() }} aria-label={`Copy team code ${team.code}`}>

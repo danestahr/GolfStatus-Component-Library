@@ -7,13 +7,15 @@ import TeamCard from './TeamCard'
 import GSEmptyList from '../../gs-lib/components/gs-empty-list'
 import RoundCard from './RoundCard'
 import LiveScoringTile from './LiveScoringTile'
+import FormResponsesSummary from './FormResponsesSummary'
 import './TournamentTeamOverview.scss'
 
 // Team Overview screen (Figma "Tournaments (Profile)" → team overview): the
 // team hero with its edit pen, then a card per player. Rendered inside the
 // profile's single tournament side panel, so it has no panel of its own.
-export default function TournamentTeamOverview({ details, onEditTeam, onTeamForms, onEditPlayer, onPlayerForms, onAddPlayer, onOpenScorecard, eventSiteUrl }) {
-  const { team, players, rounds } = details
+export default function TournamentTeamOverview({ details, onEditTeam, onTeamForms, onEditPlayer, onPlayerForms, onAddPlayer, onOpenScorecard, eventSiteUrl, readOnly, formResponses }) {
+  const { team, players, rounds, playersPerTeam } = details
+  const canAddPlayer = !readOnly && players.length < playersPerTeam
 
   return (
     <div className="tto">
@@ -26,7 +28,7 @@ export default function TournamentTeamOverview({ details, onEditTeam, onTeamForm
           actions={
             <>
               <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onTeamForms} />
-              <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditTeam} />
+              {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditTeam} />}
             </>
           }
         />
@@ -36,12 +38,16 @@ export default function TournamentTeamOverview({ details, onEditTeam, onTeamForm
       <section className="tto-section">
         <div className="tto-section-header">
           <h3>Players</h3>
-          <span className="tto-add--desktop"><GSButton title="Add Player" buttonIcon={faPlus} type="black" isFocusable onClick={onAddPlayer} /></span>
-          <span className="tto-add--mobile"><GSButton buttonIcon={faPlus} type="black icon" isFocusable onClick={onAddPlayer} /></span>
+          {canAddPlayer && (
+            <>
+              <span className="tto-add--desktop"><GSButton title="Add Player" buttonIcon={faPlus} type="black" isFocusable onClick={onAddPlayer} /></span>
+              <span className="tto-add--mobile"><GSButton buttonIcon={faPlus} type="black icon" isFocusable onClick={onAddPlayer} /></span>
+            </>
+          )}
         </div>
         {players.length === 0 && (
           <div className="tto-empty">
-            <GSEmptyList title="No Players Yet" detail="Add a player to get your team started." />
+            <GSEmptyList title="No Players Yet" detail={readOnly ? 'This team had no players.' : 'Add a player to get your team started.'} />
           </div>
         )}
         {players.map(player => (
@@ -66,7 +72,7 @@ export default function TournamentTeamOverview({ details, onEditTeam, onTeamForm
               </div>
               <div className="tto-player-actions">
                 <GSButton buttonIcon={faFileLines} type="light-grey icon" isFocusable onClick={() => onPlayerForms(player)} />
-                <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={() => onEditPlayer(player)} />
+                {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={() => onEditPlayer(player)} />}
               </div>
             </div>
             {player.notes && <div className="tto-notes">{player.notes}</div>}
@@ -96,6 +102,8 @@ export default function TournamentTeamOverview({ details, onEditTeam, onTeamForm
           ))
         )}
       </section>
+
+      <FormResponsesSummary className="tto-section" responses={formResponses} onView={onTeamForms} />
     </div>
   )
 }

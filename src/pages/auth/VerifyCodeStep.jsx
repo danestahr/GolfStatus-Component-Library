@@ -6,14 +6,14 @@ import {
 } from '../../data/twoFactorService'
 import { COPY } from '../../data/twoFactorCopy'
 
-// The two ways to verify. Each links to the other.
+// The two ways to verify. A button in the code input switches between them.
 const MODES = {
   app: {
-    intro: 'Enter the code from your two-factor authentication app or ',
-    switchLabel: 'use a recovery code.',
+    intro: 'Enter the code from your two-factor authentication app.',
+    switchLabel: COPY.useRecovery,
     other: 'recovery',
-    label: 'Authentication Code',
-    placeholder: 'App Code',
+    label: COPY.codeLabel,
+    placeholder: COPY.codePlaceholder,
     length: 6,
     format: formatAppCode,
     check: verifySignInCode,
@@ -21,11 +21,11 @@ const MODES = {
     input: { inputMode: 'numeric', autoComplete: 'one-time-code' },
   },
   recovery: {
-    intro: 'Enter a single-use recovery code or ',
-    switchLabel: 'the authentication app’s code.',
+    intro: 'Enter a single-use recovery code.',
+    switchLabel: COPY.useApp,
     other: 'app',
-    label: 'Recovery Code',
-    placeholder: 'Recovery Code',
+    label: COPY.recoveryLabel,
+    placeholder: COPY.recoveryPlaceholder,
     length: 14,
     format: formatRecoveryCode,
     check: redeemRecoveryCode,
@@ -72,7 +72,7 @@ export default function VerifyCodeStep({ onVerified }) {
   return (
     <div className="si-content si-verify">
       <h1>Account Verification</h1>
-      <p className="si-subtitle">{current.intro}<button type="button" className="si-link" disabled={busy} onClick={switchMode}>{current.switchLabel}</button></p>
+      <p className="si-subtitle">{current.intro}</p>
 
       <div className="si-fields" ref={fieldRef}>
         <GSFormSection
@@ -84,6 +84,7 @@ export default function VerifyCodeStep({ onVerified }) {
             placeholder: current.placeholder,
             type: 'text',
             ...current.input,
+            rightButtonProps: { title: current.switchLabel, type: 'light-grey', size: 'secondary', isFocusable: true, isDisabled: busy, onClick: switchMode },
             isEditable: true,
             required: true,
             value: code,

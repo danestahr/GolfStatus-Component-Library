@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { faArrowLeft, faCircleCheck, faCircleExclamation, faCircleXmark } from '@fortawesome/free-solid-svg-icons'
+import { faCircleArrowDown, faCircleCheck, faCircleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import AppSidePanel from '../../../components/AppSidePanel'
 import GSActionBar from '../../../gs-lib/components/gs-action-bar'
@@ -52,6 +52,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   // The warning shown before the recovery codes screen can be left
   const [confirmingLeave, setConfirmingLeave] = useState(false)
   const contentRef = useRef(null)
+  const bodyRef = useRef(null)
   const panelRef = useRef(null)
   // Bumped on every screen change, so a slow reply can't move a screen the
   // user has already left.
@@ -79,8 +80,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
   // A closed panel stays in the page (so it can slide out) but can't be focused.
   useEffect(() => { panelRef.current.inert = !isOpen }, [isOpen])
 
-  // Focus the content on open and on each screen change.
+  // Each screen starts at the top, with its content focused.
   useEffect(() => {
+    // The panel body stays mounted, so it keeps the last screen's scroll.
+    if (bodyRef.current) bodyRef.current.scrollTop = 0
     if (isOpen) contentRef.current?.focus({ preventScroll: true })
   }, [isOpen, screen])
 
@@ -273,6 +276,8 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
         key={recovery ? 'recovery' : 'app'}
         recovery={recovery}
         clearable
+        placeholder={recovery ? COPY.recoveryPlaceholder : COPY.codePlaceholder}
+        switchTo={{ label: recovery ? COPY.useApp : COPY.useRecovery, onClick: switchCodeKind, isDisabled: busy }}
         label={recovery ? COPY.recoveryLabel : COPY.codeLabel}
         value={entry.code}
         error={entry.error}
@@ -280,9 +285,6 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
         onChange={code => setEntry(prev => ({ ...prev, code, error: '' }))}
         onSubmit={submit}
       />
-      <button type="button" className="tfa-link" disabled={busy} onClick={switchCodeKind}>
-        {recovery ? COPY.useApp : COPY.useRecovery}
-      </button>
     </div>
   )
 
@@ -302,7 +304,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
     return <QuickStartStepper stages={COPY.steps} activeId={active} enabledIds={[...done, active]} doneIds={done} />
   }
 
-  // Going back is left to the panel's top-left chevron
+  // Going back a screen is left to the panel's top-left chevron
   const enterAction = (name, extra) => [
     { name, type: 'black', isDisabled: busy || !entryReady, action: submit, ...extra },
   ]
@@ -386,10 +388,9 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
         </>
       ),
       // The Verify button spins while the code is checked
-      // The one drawer with a back arrow
       actions: [
-        { type: 'light-grey', buttonIcon: faArrowLeft, action: leave },
         ...enterAction(COPY.verifyAccount, { isDisabled: !entryReady || sending, isLoading: busy && !sending }),
+        { name: COPY.cancel, type: 'light-grey', action: () => go('status') },
       ],
     },
 
@@ -405,10 +406,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           </ScanStep>
         </>
       ),
-      // The Complete Setup button spins while the code is checked
+      // The Confirm App button spins while the code is checked
       actions: [
         ...enterAction(COPY.completeSetup, { isLoading: busy && !!setup }),
-        { name: COPY.cancel, type: 'light-grey', action: leave },
+        { name: COPY.cancel, type: 'light-grey', action: () => go('status') },
       ],
     },
 
@@ -432,7 +433,10 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
           <RecoveryCodes codes={codes} copied={copied === 'codes'} onCopy={copyCodes} onDownload={downloadCodes} />
         </>
       ),
-      actions: [{ name: COPY.recoveryDone, type: 'light-grey', action: confirmLeave }],
+      actions: [
+        { name: COPY.download, type: 'black', buttonIcon: faCircleArrowDown, action: downloadCodes },
+        { name: COPY.recoveryDone, type: 'light-grey', action: confirmLeave },
+      ],
     },
 
     confirm: {
@@ -484,7 +488,6 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       }
       bannerActions={[
         { buttonTitle: COPY.finished, type: 'black', isFocusable: true, actionClick: finish },
-        { actionIcon: faCircleXmark, type: 'transparent icon', ariaLabel: COPY.dismiss, isFocusable: true, actionClick: () => setConfirmingLeave(false) },
       ]}
     />
   )
@@ -504,7 +507,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
       <div className="tfa-announcer" aria-live="polite">{announcement}</div>
       <div ref={panelRef} style={{ display: 'contents' }}>
         <AppSidePanel
-          className={`tfa-panel qs-panel${screen === 'identity' ? ' qs-panel--steps' : ''}`}
+          className="tfa-panel qs-panel"
           isOpen={isOpen}
           onClose={screen === 'codes' ? confirmLeave : onClose}
           onBack={leave}
@@ -514,6 +517,7 @@ export default function TwoFactorPanel({ isOpen, onClose, status, onStatusChange
             : screen === 'codes' ? COPY.recoveryTitle
             : screen === 'scan' ? COPY.setupTitle : COPY.title}
           banner={banner}
+          bodyRef={bodyRef}
           actions={current.actions}
           actionsKey={screen}
         >

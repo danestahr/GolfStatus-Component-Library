@@ -6,12 +6,14 @@ import OrderResponsesListDraft1 from '../../components/orders/OrderResponsesList
 // it to that player), with answers editable inline on their tiles.
 // `all` unlocks it for a whole order. Adding / deleting whole forms and the bulk edit screen aren't part of the
 // profile yet, so those handlers aren't passed.
-export default function ProfileFormResponses({ order, packageName, playerName, entityName, onSaveAnswer, all = false, category }) {
+export default function ProfileFormResponses({ order, packageName, playerName, entityName, onSaveAnswer, all = false, category, readOnly, pendingRef }) {
   if (!order) return null
   return (
     <OrderResponsesListDraft1
       key={`${order.id}:${playerName ?? 'team'}`}
       order={order}
+      readOnly={readOnly}
+      pendingRef={pendingRef}
       onEditResponses={() => {}}
       onSaveAnswer={(responseIndex, answerIndex, value) => onSaveAnswer(order.id, responseIndex, answerIndex, value)}
       initialSelectedName={playerName}

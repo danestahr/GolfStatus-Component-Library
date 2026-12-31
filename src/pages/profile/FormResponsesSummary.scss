@@ -1,0 +1,55 @@
+@import '../../gs-lib/styles/golfstatus.scss';
+
+.frs-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: $x-large-pad;
+}
+
+.frs-view {
+  @media (max-width: 600px) {
+    .button-title {
+      display: none;
+    }
+  }
+}
+
+.frs-forms {
+  display: flex;
+  flex-direction: column;
+  gap: $x-large-pad;
+  padding: 36px $x-large-pad;
+  border-radius: 8px;
+  background: #f3f3f3;
+}
+
+.frs-form {
+  display: flex;
+  align-items: center;
+  gap: $x-large-pad;
+}
+
+.frs-icon {
+  flex-shrink: 0;
+  font-size: 20px;
+  color: $grey-300;
+
+  &.is-complete {
+    color: $cyan-700;
+  }
+}
+
+.frs-divider {
+  align-self: stretch;
+  width: 1px;
+  background: rgba(0, 0, 0, 0.1);
+}
+
+.frs-name {
+  font-weight: $bold-font-weight;
+}
+
+.frs-question {
+  opacity: $medium-opacity;
+}

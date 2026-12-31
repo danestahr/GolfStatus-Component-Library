@@ -1,31 +1,16 @@
-import { faArrowRight, faCircleArrowDown, faExternalLinkSquareAlt, faFileCircleCheck, faFileCircleExclamation, faFileInvoice, faPaperPlane, faPen, faReceipt } from '@fortawesome/free-solid-svg-icons'
+import { faCircleArrowDown, faExternalLinkSquareAlt, faFileInvoice, faFileLines, faPaperPlane, faPen, faReceipt } from '@fortawesome/free-solid-svg-icons'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import GSButton from '../../gs-lib/components/gs-button'
-import { formatMoney, isAnswerMissing, STATUS_META, STATUS_TYPE } from '../../components/orders/orderUtils.js'
+import { formatMoney, STATUS_META, STATUS_TYPE } from '../../components/orders/orderUtils.js'
+import FormResponsesSummary from './FormResponsesSummary'
 import './TournamentOrderDetails.scss'
-
-// One row per form on the order: its name, its questions, and whether every
-// answer to it has been filled in.
-function summarizeForms(responses = []) {
-  const forms = []
-  responses.forEach(entry => {
-    let form = forms.find(f => f.name === entry.formName)
-    if (!form) {
-      form = { name: entry.formName, questions: [], complete: true }
-      forms.push(form)
-    }
-    if (!form.questions.includes(entry.question)) form.questions.push(entry.question)
-    if (entry.answers.some(isAnswerMissing)) form.complete = false
-  })
-  return forms
-}
 
 // Order Details screen (Figma "Tournaments (Profile)" → order details): the
 // order summary with its invoice actions and contact, a Form Responses
 // summary, and the line items. Rendered inside the profile's single
 // tournament side panel, so the panel supplies the title. The pen opens Edit
 // Order and "View Responses" opens the order's Edit Form Responses screen.
-export default function TournamentOrderDetails({ order, onEdit, onEditResponses }) {
+export default function TournamentOrderDetails({ order, onEdit, onEditResponses, readOnly }) {
   if (!order) return <div className="tod"><section className="tod-section">Order not found.</section></div>
   // Payment variations: Credit Card / Bank Account (paid), Invoice (paid or
   // unpaid, unpaid links to the invoice payment page) and Pay at Course
@@ -36,7 +21,6 @@ export default function TournamentOrderDetails({ order, onEdit, onEditResponses 
   const status = isUnpaid ? { label: 'Unpaid', className: 'warning' } : STATUS_META[order.status]
   const totalPaid = isPaid ? order.amount : Math.min(order.amountPaid ?? 0, order.amount)
   const totalDue = isUnpaid ? order.amount - totalPaid : 0
-  const forms = summarizeForms(order.formResponses)
 
   return (
     <div className="tod">
@@ -87,7 +71,12 @@ export default function TournamentOrderDetails({ order, onEdit, onEditResponses 
               <div className="tod-muted">{order.orderType}</div>
             </div>
           </div>
-          <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEdit} />
+          <div className="tod-contact-actions">
+            {order.formResponses?.length > 0 && (
+              <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onEditResponses} />
+            )}
+            {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEdit} />}
+          </div>
         </div>
       </section>
 
@@ -138,28 +127,7 @@ export default function TournamentOrderDetails({ order, onEdit, onEditResponses 
         </div>
       </section>
 
-      {forms.length > 0 && (
-        <section className="tod-section">
-          <div className="tod-header">
-            <h3>Form Responses</h3>
-            <div className="tod-view-responses">
-              <GSButton title="View Responses" type="light-grey" rightIcon={faArrowRight} isFocusable onClick={onEditResponses} />
-            </div>
-          </div>
-          <div className="tod-forms">
-            {forms.map(form => (
-              <div key={form.name} className="tod-form">
-                <FontAwesomeIcon className={`tod-form-icon${form.complete ? ' is-complete' : ''}`} icon={form.complete ? faFileCircleCheck : faFileCircleExclamation} />
-                <div className="tod-form-divider" />
-                <div>
-                  <div className="tod-bold">{form.name}</div>
-                  {form.questions.map(q => <div key={q} className="tod-muted">{q}</div>)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <FormResponsesSummary className="tod-section" responses={order.formResponses} onView={onEditResponses} />
     </div>
   )
 }

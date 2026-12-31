@@ -197,6 +197,11 @@ export default function OrderResponsesListDraft1({
   // and player forms) where the screen is already scoped small enough that
   // searching has nothing to do.
   hideSearch = false,
+  // View only: answers can't be opened for editing.
+  readOnly = false,
+  // Filled with { save, discard } while an edited answer is unsaved, so a
+  // caller can stop the screen being left without asking.
+  pendingRef = null,
 }) {
   const [search, setSearch] = useState('')
   // A caller that already knows the category (e.g. landing here from a
@@ -244,6 +249,18 @@ export default function OrderResponsesListDraft1({
   }
 
   useEffect(() => {
+    if (!pendingRef) return
+    const dirty = editingAnswer && editingAnswer.draft !== editingAnswer.original
+    pendingRef.current = dirty
+      ? {
+          save: () => onSaveAnswer(editingAnswer.entryIndex, editingAnswer.answerIndex, editingAnswer.draft),
+          discard: () => { setEditingAnswer(null); setShowUnsavedBanner(false) },
+        }
+      : null
+    return () => { pendingRef.current = null }
+  })
+
+  useEffect(() => {
     if (!editingAnswer) return
 
     // A dirty text/number draft doesn't get silently thrown away by
@@ -271,6 +288,8 @@ export default function OrderResponsesListDraft1({
       // that reflow entirely; only a genuinely-outside click (search bar,
       // header, blank space) is handled below.
       if (e.target.closest?.('.ord-form-response-answer')) return
+      // With `pendingRef`, the panel's back / close asks on its own.
+      if (pendingRef && e.target.closest?.('gs-side-panel-navigation, .app-side-panel-overlay, .app-side-panel-banner')) return
       if (editingAnswer.draft !== editingAnswer.original) {
         setShowUnsavedBanner(true)
       } else {
@@ -361,7 +380,7 @@ export default function OrderResponsesListDraft1({
   // click-outside handler (which only ever sees the tile actually being
   // edited, not whichever tile got tapped next).
   function openAnswerTile(entryIndex, answerIndex, answer) {
-    if (isSaving) return
+    if (readOnly || isSaving) return
     if (editingAnswer && editingAnswer.draft !== editingAnswer.original) {
       setShowUnsavedBanner(true)
       return
@@ -474,7 +493,7 @@ export default function OrderResponsesListDraft1({
                   <FontAwesomeIcon icon={faCircleNotch} className="ord-form-response-answer-saving-icon" />
                 </div>
               ) : (
-                !isEditing && (
+                !isEditing && !readOnly && (
                   <div className="ordr1-answer-meta">
                     <FontAwesomeIcon icon={faPen} className="ord-form-response-answer-edit-icon" />
                   </div>
@@ -488,7 +507,7 @@ export default function OrderResponsesListDraft1({
   }
 
   return (
-    <div className="ordr1-list">
+    <div className={`ordr1-list${readOnly ? ' ordr1-list--read-only' : ''}`}>
       {linkedDeleteWarning && (
         <GSPageBanner
           type="warning"

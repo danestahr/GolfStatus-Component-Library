@@ -96,10 +96,9 @@ export const COPY = {
   download: 'Download codes',
   leaveTitle: 'Don’t leave without your recovery codes!',
   leaveDetail: 'These codes won’t be shown again, be sure you’ve saved and stored them securely.',
-  finished: 'I’m finished',
-  completeSetup: 'Complete Setup',
+  finished: 'I’m done',
+  completeSetup: 'Confirm App',
   recoveryDone: 'Done',
-  dismiss: 'Dismiss',
   copy: 'Copy codes',
   copied: 'Copied',
   copyFailed: 'Couldn’t copy. Select the text and copy it yourself.',
@@ -108,8 +107,8 @@ export const COPY = {
 
   disableHeading: 'Disable Two-Factor Authentication',
   disablePrompt: 'To disable two-factor authentication, enter the code from your authentication app.',
-  useRecovery: 'Use Recovery Code',
-  useApp: 'Use App Code',
+  useRecovery: 'Recovery Code',
+  useApp: 'App Code',
   recoveryLabel: 'Recovery Code',
   badOwnerRecovery: 'That recovery code didn’t work. Each code can only be used once.',
 
@@ -127,6 +126,7 @@ export const COPY = {
   generate: 'Generate',
   authenticated: 'Authenticated',
   codePlaceholder: '000000',
+  recoveryPlaceholder: '0000-0000-0000',
 
   continue: 'Continue',
   done: 'Close',

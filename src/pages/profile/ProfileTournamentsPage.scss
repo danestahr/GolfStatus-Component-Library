@@ -10,3 +10,14 @@
   color: $grey-800;
   font-size: $medium-font;
 }
+
+// Strip under the panel header on a finished tournament.
+.pt-locked {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+  padding: $medium-large-pad $x-large-pad;
+  background: $grey-100;
+  color: $grey-800;
+  font-size: $small-font;
+}

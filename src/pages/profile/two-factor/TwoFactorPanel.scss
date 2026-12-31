@@ -8,16 +8,7 @@
   p {
     margin: 0 0 $medium-pad;
   }
-
-  // The stepper stays put while a step scrolls
-  .qs-stepper-wrap {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: $white;
-  }
 }
-
 
 .tfa-recovery {
   display: flex;
@@ -95,7 +86,7 @@
     justify-content: center;
     padding: 16px $x-large-pad;
     border: 1px solid rgba(0, 0, 0, 0.1);
-    border-radius: 100px;
+    border-radius: 8px;
   }
 
   code {
@@ -121,7 +112,7 @@
 }
 
 // Let the longer drawer labels size their own buttons instead of being clipped
-.tfa-panel:not(.qs-panel--steps) gs-action-drawer gs-item-list > .grid {
+.tfa-panel gs-action-drawer gs-item-list > .grid {
   justify-content: center;
 
   // Phones stack two buttons, each the full width
@@ -137,7 +128,7 @@
   gs-list-item {
     flex: 0 1 auto;
     width: auto;
-    min-width: 208px;
+    min-width: 200px;
     max-width: 100%;
 
     // A lone button fills the drawer on phones
@@ -149,15 +140,18 @@
   }
 }
 
-// On phones the banner's buttons drop below its message
+// The banner's button stays beside its message at every width: the message
+// wraps, the button doesn't.
 .tfa-panel gs-page-banner gs-action-bar {
-  @include large-phone() {
-    flex-wrap: wrap;
-    gap: $medium-pad;
+  flex-wrap: nowrap;
+  gap: $medium-pad;
 
-    > .head {
-      width: 100%;
-    }
+  > .head {
+    min-width: 0;
+  }
+
+  gs-button {
+    flex-shrink: 0;
   }
 }
 
@@ -187,11 +181,6 @@
 
 .tfa-panel gs-page-banner gs-button {
   margin: 0;
-
-  // The warning banner would otherwise tint the close icon orange
-  &.transparent svg {
-    color: $grey-800;
-  }
 }
 
 // Title bar above a screen's content
@@ -375,7 +364,6 @@
   border-radius: 8px;
   object-fit: cover;
 }
-
 
 // The grey area while disabling registers, the size of the message it becomes
 .tfa-state-loading {
@@ -664,7 +652,7 @@
   gap: $large-pad;
 }
 
-// A code field and the link that switches its kind
+// A code field whose button switches its kind
 .tfa-owner {
   display: flex;
   flex-direction: column;
@@ -726,15 +714,3 @@
   opacity: 0.7;
 }
 
-.tfa-link {
-  margin: 0;
-  padding: 0;
-  border: none;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 700;
-  color: #00767c;
-  text-decoration: underline;
-  cursor: pointer;
-}

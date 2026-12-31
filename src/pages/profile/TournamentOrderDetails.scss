@@ -71,60 +71,25 @@
   }
 }
 
+.tod-contact-actions {
+  display: flex;
+  align-items: center;
+  gap: $medium-pad;
+  flex-shrink: 0;
+
+  // Stacked on phones, like the team and sponsor buttons.
+  @media (max-width: 600px) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
 .tod-divider {
   width: 100%;
   height: 0;
   margin: 0;
   border: 0;
   border-top: 1px solid rgba(0, 0, 0, 0.1);
-}
-
-// ── Form responses ──
-
-.tod-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: $x-large-pad;
-}
-
-.tod-view-responses {
-  @media (max-width: 600px) {
-    .button-title {
-      display: none;
-    }
-  }
-}
-
-.tod-forms {
-  display: flex;
-  flex-direction: column;
-  gap: $x-large-pad;
-  padding: 36px $x-large-pad;
-  border-radius: 8px;
-  background: #f3f3f3;
-}
-
-.tod-form {
-  display: flex;
-  align-items: center;
-  gap: $x-large-pad;
-}
-
-.tod-form-icon {
-  flex-shrink: 0;
-  font-size: 20px;
-  color: $grey-300;
-
-  &.is-complete {
-    color: $cyan-700;
-  }
-}
-
-.tod-form-divider {
-  align-self: stretch;
-  width: 1px;
-  background: rgba(0, 0, 0, 0.1);
 }
 
 // ── Line items ──

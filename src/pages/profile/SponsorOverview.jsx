@@ -1,15 +1,18 @@
 import { useId } from 'react'
 import { faCheck, faFileLines, faPen } from '@fortawesome/free-solid-svg-icons'
 import GSButton from '../../gs-lib/components/gs-button'
+import FormResponsesSummary from './FormResponsesSummary'
 import './SponsorOverview.scss'
 
 // Sponsor Overview screen (Figma "Tournaments (Profile)" → sponsor page): the
 // sponsor hero with its edit pen, then the holes it sponsors, round by
 // round. Rendered inside the profile's single tournament side panel.
-export default function SponsorOverview({ details, onEditSponsor, onSponsorForms }) {
+export default function SponsorOverview({ details, onEditSponsor, onSponsorForms, readOnly, formResponses }) {
   const { sponsor } = details
   const websiteUrl = /^https?:/.test(sponsor.website) ? sponsor.website : `https://${sponsor.website}`
   const idPrefix = useId()
+  // Only rounds with a hole assigned show; with none, neither does the section.
+  const assignedRounds = sponsor.holes.filter(round => round.courses.some(course => course.numbers.length > 0))
 
   return (
     <div className="spo">
@@ -23,8 +26,8 @@ export default function SponsorOverview({ details, onEditSponsor, onSponsorForms
             </div>
           </div>
           <div className="spo-hero-actions">
-            <GSButton buttonIcon={faFileLines} type="light-grey icon" isFocusable onClick={onSponsorForms} />
-            <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditSponsor} />
+            <GSButton title="Form Responses" buttonIcon={faFileLines} type="light-grey" isFocusable onClick={onSponsorForms} />
+            {!readOnly && <GSButton buttonIcon={faPen} type="light-grey icon" isFocusable onClick={onEditSponsor} />}
           </div>
         </div>
         <hr className="spo-divider" />
@@ -42,9 +45,9 @@ export default function SponsorOverview({ details, onEditSponsor, onSponsorForms
         <p className="spo-muted">{sponsor.message}</p>
       </div>
 
-      <section className="spo-section">
+      {assignedRounds.length > 0 && <section className="spo-section">
         <h3 className="spo-section-title">Sponsored Holes</h3>
-        {sponsor.holes.map(round => (
+        {assignedRounds.map(round => (
           <div key={round.round} className="spo-tile">
             <div className="spo-tile-header">
               <div>
@@ -86,7 +89,9 @@ export default function SponsorOverview({ details, onEditSponsor, onSponsorForms
             </div>
           </div>
         ))}
-      </section>
+      </section>}
+
+      <FormResponsesSummary className="spo-section" titleClassName="spo-section-title" responses={formResponses} onView={onSponsorForms} />
     </div>
   )
 }

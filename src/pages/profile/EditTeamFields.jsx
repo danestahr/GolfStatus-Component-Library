@@ -12,7 +12,7 @@ import './EditTeamFields.scss'
 // that owns the profile's single side panel holds the draft and the Save /
 // Cancel buttons, and renders this in place of the team overview.
 // Draft: { name, fullName, email, phone, textUpdates, players }.
-export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPlayer }) {
+export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPlayer, canAddPlayer }) {
   const [dragIndex, setDragIndex] = useState(null)
 
   const movePlayer = to => {
@@ -45,7 +45,7 @@ export default function EditTeamFields({ draft, onChange, onAddPlayer, onEditPla
       <GSFormSection
         title="Players"
         type="vertical xx-large-gap"
-        sectionActions={[{ buttonTitle: 'Add Player', buttonIcon: faPlus, type: 'black', actionClick: onAddPlayer }]}
+        sectionActions={canAddPlayer ? [{ buttonTitle: 'Add Player', buttonIcon: faPlus, type: 'black', actionClick: onAddPlayer }] : []}
         fields={[
           {
             label: 'Players',
